@@ -2,7 +2,7 @@
 
 ### 프로젝트 기간: **2025.12.22 ~ 2026.03.24**
 
-### 🔗 [[서비스 바로가기](https://your-link/)](https://your-link)
+### 🔗 [[서비스 바로가기](https://our-link/)](https://our-link)
 
 <br>
 
