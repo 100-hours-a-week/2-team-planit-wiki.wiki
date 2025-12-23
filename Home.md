@@ -111,5 +111,5 @@
 
 ## 하위 위키 보기
 
-* [Frontend Wiki 바로가기](#)
+* [[Frontend Wiki 바로가기](https://github.com/100-hours-a-week/2-team-serviceName-be/wiki/BE-%EB%A0%88%ED%8F%AC-%EC%9C%84%ED%82%A4)](#)
 * [Backend Wiki 바로가기](#)
