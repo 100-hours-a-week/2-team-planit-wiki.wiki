@@ -4,6 +4,9 @@
 
 ### [서비스 바로가기](your-link)
 
+[[figjam 링크](https://www.figma.com/board/ULOxQOtJAWVXUz3VhNapPU/2-team-figjam?node-id=0-1&t=QMCZPE4X3bkrRMRp-1)]
+[[figma 링크](https://www.figma.com/design/1fulu9Sv5KZlG9a1KY7CUP/2-team-figma?node-id=7223-21707&t=gt0rXoGP2KkihMF3-1)]
+
 <br>
 
 ## 목차
