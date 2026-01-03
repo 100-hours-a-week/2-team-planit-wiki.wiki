@@ -1,1 +1,1 @@
-AI wiki
+✈️ Planit AI Wiki
