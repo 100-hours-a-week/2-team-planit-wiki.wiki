@@ -1,41 +1,63 @@
-<div class="markdown-heading" style="box-sizing: border-box; position: relative; margin-top: 0px !important; color: rgb(31, 35, 40); font-family: -apple-system, &quot;system-ui&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, Helvetica, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;; font-size: 16px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;"><h2 class="heading-element" style="box-sizing: border-box; margin-top: 0px !important; margin-bottom: 16px; font-size: 1.5em; font-weight: 600; line-height: 1.25; padding-bottom: 0.3em; border-bottom: 1px solid rgba(209, 217, 224, 0.7);">스프린트 작업일수</h2><a id="user-content-스프린트-작업일수" class="anchor" aria-label="Permalink: 스프린트 작업일수" href="https://github.com/100-hours-a-week/1-team-one-wiki/wiki/Sprint%E2%80%90Planning#%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8-%EC%9E%91%EC%97%85%EC%9D%BC%EC%88%98" style="box-sizing: border-box; background-color: rgba(0, 0, 0, 0); color: rgb(9, 105, 218); text-decoration: underline; float: left; padding-right: 4px; margin: auto; line-height: 1; position: absolute; top: 19.0938px; left: -28px; display: flex; width: 28px; height: 28px; border-radius: 6px; opacity: 0; justify-content: center; align-items: center; transform: translateY(calc(-50% - 0.3rem)); text-underline-offset: 0.2rem;"><svg class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-스프린트 이름 | 날짜 | 작업일수 | 비고
--- | -- | -- | --
-스프린트 1 플래닝 | 2025년 12월 22일 | 0.5 | 기획 문서 작성
-스프린트 1 | 2025년 12월 22일 → 2026년 01월 03일 | 6 | 12월 25일, 26일 휴강1월 1일, 2일 휴강
-스프린트 1 리뷰&회고 | 2026년 01월 04일 | 0.5 |  
-스프린트 2 플래닝 | 2026년 01월 04일 | 0.5 | 서비스 설계
-스프린트 2 | 2026년 01월 05일 → 2026년 01월 17일 | 10 |  
-스프린트 2 리뷰&회고 | 2026년 01월 18일 | 0.5 |  
-스프린트 3 플래닝 | 2026년 01월 18일 | 0.5 | MVP 개발
-스프린트 3 | 2026년 01월 19일 → 2026년 01월 31일 | 10 | 1월 26일 디스콰이엇 서비스 출시 홍보
-스프린트 3 리뷰&회고 | 2026년 02월 01일 | 0.5 |  
-스프린트 4 플래닝 | 2026년 02월 01일 | 0.5 | MVP 배포 및 출시
-스프린트 4 | 2026년 02월 02일 → 2026년 02월 07일 | 5 |  
-스프린트 4 리뷰&회고 | 2026년 02월 08일 | 0.5 |  
-스프린트 5 플래닝 | 2026년 02월 08일 | 0.5 | V2 배포 준비
-스프린트 5 | 2026년 02월 09일 → 2026년 02월 28일 | 12 | 2월 16,17,18 휴강
-스프린트 5 리뷰&회고 | 2026년 03월 01일 | 0.5 |  
-스프린트 6 플래닝 | 2026년 03월 01일 | 0.5 | V2 배포 및 출시
-스프린트 6 | 2026년 03월 02일 → 2026년 03월 07일 | 4 | 3월 1일 휴강
-스프린트 6 리뷰&회고 | 2026년 03월 08일 | 0.5 |  
-스프린트 7 플래닝 | 2026년 03월 08일 | 0.5 | V3 배포 준비
-스프린트 7 | 2026년 03월 09일 → 2026년 03월 21일 | 10 |  
-스프린트 7 리뷰&회고 | 2026년 03월 21일 | 0.5 |  
-스프린트 8 플래닝 | 2026년 03월 22일 | 0.5 | 문서화
-스프린트 8 | 2026년 03월 22일 → 2026년 03월 26일 | 4 |  
+## 스프린트 작업일수
 
-<p style="box-sizing: border-box; margin-top: 0px; margin-bottom: 16px; color: rgb(31, 35, 40); font-family: -apple-system, &quot;system-ui&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, Helvetica, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;; font-size: 16px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;"><strong style="box-sizing: border-box; font-weight: 600;">합계 작업일수: 68일</strong></p>
+| 스프린트 이름 | 날짜 | 작업일 수 | 비고 |
+|---|---|---|---|
+| 스프린트 1 플래닝 | 2025년 12월 22일 | 0.5 | 기획 문서 작성 |
+| 스프린트 1 | 2025년 12월 22일 → 2026년 01월 03일 | 6 | 12월 25일, 26일 휴강<br>1월 1일, 2일 휴강 |
+| 스프린트 1 리뷰&회고 | 2026년 01월 04일 | 0.5 |  |
+| 스프린트 2 플래닝 | 2026년 01월 04일 | 0.5 | 서비스 설계 |
+| 스프린트 2 | 2026년 01월 05일 → 2026년 01월 17일 | 10 |  |
+| 스프린트 2 리뷰&회고 | 2026년 01월 18일 | 0.5 |  |
+| 스프린트 3 플래닝 | 2026년 01월 18일 | 0.5 | MVP 개발 |
+| 스프린트 3 | 2026년 01월 19일 → 2026년 01월 31일 | 10 | 1월 26일 디스콰이엇 서비스 출시 홍보 |
+| 스프린트 3 리뷰&회고 | 2026년 02월 01일 | 0.5 |  |
+| 스프린트 4 플래닝 | 2026년 02월 01일 | 0.5 | MVP 배포 및 출시 |
+| 스프린트 4 | 2026년 02월 02일 → 2026년 02월 07일 | 5 |  |
+| 스프린트 4 리뷰&회고 | 2026년 02월 08일 | 0.5 |  |
+| 스프린트 5 플래닝 | 2026년 02월 08일 | 0.5 | V2 배포 준비 |
+| 스프린트 5 | 2026년 02월 09일 → 2026년 02월 28일 | 12 | 2월 16, 17, 18 휴강 |
+| 스프린트 5 리뷰&회고 | 2026년 03월 01일 | 0.5 |  |
+| 스프린트 6 플래닝 | 2026년 03월 01일 | 0.5 | V2 배포 및 출시 |
+| 스프린트 6 | 2026년 03월 02일 → 2026년 03월 07일 | 4 | 3월 1일 휴강 |
+| 스프린트 6 리뷰&회고 | 2026년 03월 08일 | 0.5 |  |
+| 스프린트 7 플래닝 | 2026년 03월 08일 | 0.5 | V3 배포 준비 |
+| 스프린트 7 | 2026년 03월 09일 → 2026년 03월 21일 | 10 |  |
+| 스프린트 7 리뷰&회고 | 2026년 03월 21일 | 0.5 |  |
+| 스프린트 8 플래닝 | 2026년 03월 22일 | 0.5 | 문서화 |
+| 스프린트 8 | 2026년 03월 22일 → 2026년 03월 26일 | 4 |  |
+
+**합계 작업일수: 68일**
 
 <br />
 
 ## 스프린트 플래닝 포커 카드
 
-| 스프린트 | 우선순위 | 업무명                     | 플래닝 포인트 | 담당자 | 이유 |
-|----------|-----------|----------------------------|----------------|--------|------|
-| 1        | 1         | [업무 내용을 작성하세요]   | 0              | [이름] | [업무 난이도 또는 범위 설명] |
-| 1        | 2         | [업무 내용을 작성하세요]   | 0              | [이름] | [업무 난이도 또는 범위 설명] |
-| 1        | 3         | [업무 내용을 작성하세요]   | 0              | [이름] | [업무 난이도 또는 범위 설명] |
-| 1        | 4         | [업무 내용을 작성하세요]   | 0              | [이름] | [업무 난이도 또는 범위 설명] |
+## BE - amy
 
-**플래닝 포인트: 0**
+| 스프린트 | 우선순위 | 업무명 | 플래닝 포인트 | 담당자 | 이유 |
+|---|---|---|---|---|---|
+| 1 | 1 | 프로젝트 주제 선정 | 1 | amy | 서비스 방향성과 v1~v3 범위를 결정하는 작업으로 구현 부담은 적지만 의사결정 중요도가 높다. |
+| 1 | 2 | 화면설계서·기능정의서 작성 | 4 | amy | 전체 사용자 흐름과 기능 요구사항을 구조화해야 하며 이후 개발 전반에 큰 영향을 준다. |
+| 1 | 3 | 애자일 플래닝 | 1 | amy | 스프린트 구조와 일정 정리를 위한 작업으로 난이도는 낮다. |
+| 2 | 1 | Git 커밋 규칙 및 브랜치 전략 설정 | 1 | amy | 협업을 위한 초기 설정 작업으로 기술적 복잡도는 낮다. |
+| 2 | 2 | ERD 설계 | 3 | amy | 여행, 일정, 사용자, 공유 데이터 간 관계를 설계해야 하며 확장 가능성을 고려해야 한다. |
+| 2 | 3 | API 설계 | 3 | amy | 프론트엔드와의 인터페이스를 정의하는 작업으로 구조적 고민이 필요하다. |
+| 2 | 4 | 기술 스택 검토 및 테크스펙 작성 | 6 | amy | 아키텍처, 데이터 흐름, AI 연동 구조를 문서화해야 하며 범위와 책임이 크다. |
+| 3 | 1 | 회원가입·로그인 기능 구현 | 2 | amy | 인증 흐름이 비교적 단순하며 기존 패턴을 활용할 수 있다. |
+| 3 | 2 | 여행 일정 생성·수정 기능 구현 | 2 | amy | 기본 CRUD 중심의 기능으로 로직 복잡도는 낮다. |
+| 3 | 3 | AI 여행 일정 초안 생성 기능 구현 | 2 | amy | AI 응답 기반 일정 생성이 필요하지만 구조는 단순하다. |
+| 3 | 4 | AI 일정 재생성 및 수정 반영 로직 | 2 | amy | 사용자 입력을 기반으로 조건 분기가 필요하나 영향 범위는 제한적이다. |
+| 3 | 5 | 마이페이지(내 여행 목록) 구현 | 1 | amy | 조회 중심의 기능으로 기술적 난이도가 낮다. |
+| 3 | 6 | 사용자 정보 조회·수정 기능 | 1 | amy | 기본 정보 CRUD 기능으로 구현 부담이 적다. |
+| 4 | 1 | 여행 일정 공유 게시글 기능 구현 | 3 | amy | CRUD 외에도 목록 조회 및 페이징을 고려해야 한다. |
+| 4 | 2 | 게시글 태그 기반 검색 기능 | 2 | amy | 단순 검색 로직이지만 인덱싱 및 조건 처리가 필요하다. |
+| 5 | 1 | 검색 기능 성능 최적화(캐싱 도입) | 2 | amy | 기존 기능 개선 작업으로 영향 범위를 제한적으로 관리할 수 있다. |
+| 5 | 2 | 인기 여행 일정 집계 로직 구현 | 4 | amy | 데이터 집계 및 기준 정의가 필요하며 로직 설계 난이도가 있다. |
+| 6 | 1 | 일정 복사 및 재사용 기능 | 3 | amy | 데이터 복제 흐름과 사용자 권한 처리를 고려해야 한다. |
+| 6 | 2 | 커뮤니티 활동 통계 기능 | 2 | amy | 집계 기준은 단순하나 누적 데이터 처리가 필요하다. |
+| 7 | 1 | 추천 일정 노출 로직 고도화 | 3 | amy | 사용자 행동 로그를 기반으로 추천 기준을 설계해야 한다. |
+| 7 | 2 | 인기 일정 캐싱 및 갱신 최적화 | 3 | amy | 실시간성과 성능을 동시에 고려한 캐싱 전략이 필요하다. |
+| 8 | 1 | 전체 기능 문서화 | 3 | amy | 개발 결과물과 API, 아키텍처를 정리하는 작업이다. |
+| 8 | 2 | 최종 README 및 포트폴리오 정리 | 2 | amy | 프로젝트 전체 흐름을 외부에 설명하기 위한 정리 작업이다. |
+
+**플래닝 포인트: 63**
