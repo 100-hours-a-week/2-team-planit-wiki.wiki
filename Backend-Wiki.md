@@ -10,8 +10,8 @@
 > * [[개발 일정]()](#개발-일정)
 > * [[컨벤션 룰]()](#컨벤션-룰)
 > * [[트러블 슈팅]()](#트러블-슈팅)
-> * [[ERD]()](#ERD)
-> * [[API]()](#API)
+> * [[ERD](https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB)](#ERD)
+> * [[API](https://docs.google.com/spreadsheets/d/1piMuSnazdPRsG4V_kLcYimDGz1uQqhjpvcoxWEU_TlE/edit?gid=1878554884#gid=1878554884)](#API)
 > * [[배포 환경 및 CI/CD 파이프라인]()](#배포-환경-및-CI/CD-파이프라인)
 > * [[코드 품질 관리 도구]()](#코드-품질-관리-도구)
 
