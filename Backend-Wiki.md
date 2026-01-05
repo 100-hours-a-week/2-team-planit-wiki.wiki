@@ -130,6 +130,7 @@ feat: 일정 버전 관리 도메인 추가 (#12)
 * DecisionLog
 
 > ERD 이미지 또는 링크 삽입
+https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 **설계 포인트**
 
@@ -139,6 +140,7 @@ feat: 일정 버전 관리 도메인 추가 (#12)
 <br />
 
 ## API
+https://docs.google.com/spreadsheets/d/1piMuSnazdPRsG4V_kLcYimDGz1uQqhjpvcoxWEU_TlE/edit?gid=1878554884#gid=1878554884
 
 1. **API 인증 흐름**
 
