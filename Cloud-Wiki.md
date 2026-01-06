@@ -1,4 +1,5 @@
-<h2><strong>1. 수작업 배포 아키텍처 다이어그램</strong></h2>
+<h1>1차 설계 과제</h1>
+<h2>1. 수작업 배포 아키텍처 다이어그램</h2>
 <img width="1121" height="609" alt="스크린샷 2026-01-06 오후 6 52 54" src="https://github.com/user-attachments/assets/bce961c5-5b25-441f-a9cd-bf8b8c1bd277" />
 
 
