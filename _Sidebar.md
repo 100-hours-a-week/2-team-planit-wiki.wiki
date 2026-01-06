@@ -24,7 +24,6 @@
 ## 💡 회의록
 - ▶ 🌱 [기획 단계](Meeting-Planning)
 - ▶ 🏗️ [설계 단계](Meeting-Design)
-  - 📅 [2025.01.06](Meeting-2025-12-31)
 - ▶ 🚀 [개발 단계 (v1~v3)](Meeting-Development)
 
 ---
