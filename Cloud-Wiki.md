@@ -111,7 +111,6 @@
 Spring Boot | 512MB | 1GB ~ 2GB | 낮음 (1~5%)
 MySQL 8.x | 512MB | 1GB | 낮음 (2~5%)
 MongoDB | 512MB | 1GB | 낮음 (2~5%)
-Nginx | 50MB | 128MB | 매우 낮음
 OS (Linux) | 300MB | 512MB | 매우 낮음
 
 
