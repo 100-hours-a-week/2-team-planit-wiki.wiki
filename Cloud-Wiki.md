@@ -117,7 +117,7 @@ OS (Linux) | 300MB | 512MB | 매우 낮음
 
 </li>
 <li>
-<p>4gb 권장</p>
+<p>4gb 필요 : T3 medium 사용</p>
 </li>
 </ul>
 </li>
