@@ -37,33 +37,22 @@
     - t계열 : 버스트 -> 순간 트래픽이 있는 경우 적합 (비용 : 약 0.06/h)
     - m계열 : 범용 -> cpu/메모리 밸런스용 -> 병목 지점 모를 때 사용하기 적합 (비용 : 약 0.05/h, vCpu :1(다른 계열보다 1개 적음))
     - c계열 : cpu 최적화용 -> cpu 작업이 많을 때 적합 (비용 : 약 0.1/h)
+  - => 비용이 저렴하고 2 vCPU를 제공하며 순간 트래픽에 유연하게 대응할 수 있는 T 계열이 가장 적합하다고 판단
+    - t3 medium(RAM 4gb) 기준 : 일별 약 2,000원 
+    - t3 large(RAM 8gb) 기준 : 일별 약 4,000원
+  - 예상 비용 (각 서버를 띄웠을 때 차지하는 크기)
+    - 필요 자원 : Spring Boot, mysql(rdbs), mongodb(nosql)
+    - 점유 크기 
+컴포넌트 | 최소 RAM | 권장 RAM | CPU 점유 (Idle)
+-- | -- | -- | --
+Spring Boot | 512MB | 1GB ~ 2GB | 낮음 (1~5%)
+MySQL 8.x | 512MB | 1GB | 낮음 (2~5%)
+MongoDB | 512MB | 1GB | 낮음 (2~5%)
+OS (Linux) | 300MB | 512MB | 매우 낮음
+합계 | 약 2GB | 약 4GB |  
+    - => T3 medium 사용
 
-비용이 저렴하고 2 vCPU를 제공하며 순간 트래픽에 유연하게 대응할 수 있는 T 계열이 가장 적합하다고 판단
-
-t3 medium(RAM 4gb) 기준 : 일별 약 2,000원
-
-t3 large(RAM 8gb) 기준 : 일별 약 4,000원
-
-예상 비용 (각 서버를 띄웠을 때 차지하는 크기)
-
-필요 자원 : Spring Boot, mysql(rdbs), mongodb(nosql)
-
-점유 크기 (컴포넌트 / 최소 RAM / 권장 RAM / CPU 점유)
-
-Spring Boot / 512MB / 1GB ~ 2GB / 낮음 (1~5%)
-
-MySQL 8.x / 512MB / 1GB / 낮음 (2~5%)
-
-MongoDB / 512MB / 1GB / 낮음 (2~5%)
-
-OS (Linux) / 300MB / 512MB / 매우 낮음
-
-합계 / 약 2GB / 약 4GB
-
-T3 medium 사용
-
-Public Subnet
-
+- Public Subnet
 Private Subnet 구성 시 외부와 통신하기 위한 도구(NAT Gateway 혹은 NAT Instance, Bastion Host 등)를 구축해야 하고, 이때 구축 시간과 비용(시간당 과금 및 데이터 처리 비용)이 발생한다.
 
 구조적 단순화를 통한 구축 시간 단축 및 운영 비용 절감을 위해 Public Subnet 기반 아키텍처를 채택하였다.
