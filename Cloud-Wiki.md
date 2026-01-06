@@ -101,7 +101,7 @@
 <li>예상 비용 (각 서버를 띄웠을 때 차지하는 크기)
 <ul>
 <li>
-<p>필요 자원 : Spring Boot, mysql(rdbs), mongodb(nosql), nginx?</p>
+<p>필요 자원 : Spring Boot, mysql(rdbs), mongodb(nosql)</p>
 </li>
 <li>
 <p>점유 크기</p>
