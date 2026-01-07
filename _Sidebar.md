@@ -23,6 +23,7 @@
 
 ## 💡 회의록
 - ▶ 🌱 [기획 단계](Meeting-Planning)
+- [ERD 설계 논리](ERD 설계 논리)
 - ▶ 🏗️ [설계 단계](Meeting-Design)
 - ▶ 🚀 [개발 단계 (v1~v3)](Meeting-Development)
 
