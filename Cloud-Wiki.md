@@ -53,10 +53,6 @@
 
 ### CI/CD 파이프라인
 
-1. GitHub PR 생성
-2. GitHub Actions 실행
-3. 테스트 및 빌드
-4. Docker 이미지 생성
-5. EC2 자동 배포
+미정
 
 <br />
