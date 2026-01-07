@@ -10,7 +10,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## users 테이블 정의
+## 1. users 테이블 정의
 
 ### 테이블 설명
 `users` 테이블은 서비스에 가입한 사용자의 기본 정보를 저장하는 테이블이다.  
@@ -53,7 +53,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## groups 테이블 정의
+## 2. groups 테이블 정의
 
 ### 테이블 설명
 `groups` 테이블은 같이 가기 여행을 위한 그룹 정보를 저장하는 테이블이다.  
@@ -92,7 +92,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## group_members 테이블 정의
+## 3. group_members 테이블 정의
 
 ### 테이블 설명
 `group_members` 테이블은 사용자와 그룹 간의 소속 관계를 저장하는 테이블이다.  
@@ -132,7 +132,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## trips 테이블 정의
+## 4. trips 테이블 정의
 
 ### 테이블 개요
 
@@ -222,7 +222,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## itinerary_items 테이블 정의
+## 5. itinerary_items 테이블 정의
 
 ### 테이블 설명
 `itinerary_items` 테이블은 하나의 여행(trip) 안에서 **일자별(N일차) 일정 단위**를 관리하기 위한 테이블이다.  
@@ -291,7 +291,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## places 테이블 정의
+## 6. places 테이블 정의
 
 ### 테이블 설명
 `places` 테이블은 여행 일정 및 게시물에서 사용되는 장소 정보를 저장하는 테이블이다.  
@@ -332,7 +332,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## itinerary_item_places 테이블 정의
+## 7. itinerary_item_places 테이블 정의
 
 ### 테이블 설명
 `itinerary_item_places` 테이블은 **하나의 일정(itinerary_item)에 포함되는 장소들을 관리**하는 테이블이다.  
@@ -411,7 +411,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## posts 테이블 정의
+## 8. posts 테이블 정의
 
 ### 테이블 개요
 
