@@ -88,7 +88,7 @@
 
 
 
-## 설계 회고 - FullStack
+## 📚 설계 회고 - FullStack
 
 ## ERD 설계 개요
 
