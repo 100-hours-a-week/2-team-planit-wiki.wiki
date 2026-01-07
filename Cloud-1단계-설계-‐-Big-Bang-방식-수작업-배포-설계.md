@@ -2,6 +2,8 @@
 
 ## 🔻 수작업 배포 아키텍처 다이어그램
 
+<img width="1121" height="609" alt="스크린샷 2026-01-06 오후 6 52 54" src="https://github.com/user-attachments/assets/c8ad0ec1-ba0d-4530-9098-756ccab9ef86" />
+
 ### 서버 구성 이유
 
 - 빅뱅 배포
@@ -50,9 +52,9 @@ Spring Boot | 512MB | 1GB ~ 2GB | 낮음 (1~5%)
 MySQL 8.x | 512MB | 1GB | 낮음 (2~5%)
 MongoDB | 512MB | 1GB | 낮음 (2~5%)
 OS (Linux) | 300MB | 512MB | 매우 낮음
-합계 | 약 2GB | 약 4GB |  
+합계 | 약 2GB | 약 4GB 
 
-    - => T3 medium 사용
+=> T3 medium 사용
 
 - Public Subnet
 Private Subnet 구성 시 외부와 통신하기 위한 도구(NAT Gateway 혹은 NAT Instance, Bastion Host 등)를 구축해야 하고, 이때 구축 시간과 비용(시간당 과금 및 데이터 처리 비용)이 발생한다.
