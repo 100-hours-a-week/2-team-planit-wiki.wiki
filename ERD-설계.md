@@ -10,269 +10,284 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## users
+## users 테이블 정의
 
 ### 테이블 설명
-서비스를 사용하는 사용자 정보를 저장한다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 사용자 ID |
-| email | VARCHAR(255) | NOT NULL, UNIQUE |  | 로그인 이메일 |
-| password | VARCHAR(255) | NOT NULL |  | 암호화 비밀번호 |
-| nickname | VARCHAR(20) | NOT NULL, UNIQUE |  | 닉네임 |
-| status | VARCHAR(20) | NOT NULL |  | 활성 상태 |
-| created_at | DATETIME | NOT NULL |  | 생성 시각 |
-
-### 설계 이유
-- 모든 기능의 기준 주체가 되는 엔티티이므로 단일 users 테이블로 관리한다.
-- 이메일과 닉네임은 사용자 식별에 직접 사용되므로 UNIQUE 제약을 둔다.
+`users` 테이블은 서비스에 가입한 사용자의 기본 정보를 저장하는 테이블이다.  
+모든 기능(여행 생성, 그룹 참여, 게시글 작성, 채팅, 알림)의 기준 주체가 되는 핵심 엔티티이다.
 
 ---
 
-## groups
-
-### 테이블 설명
-같이 가기 여행을 구성하는 그룹 정보를 저장한다.
-
-### 컬럼 정의
+### 컬럼 목록
 
 | 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
 |---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 그룹 ID |
-| leader_id | BIGINT | NOT NULL | FK(users.id) | 그룹장 |
-| name | VARCHAR(50) | NOT NULL |  | 그룹명 |
-| created_at | DATETIME | NOT NULL |  | 생성 시각 |
-
-### 설계 이유
-- 여행은 개인이 아닌 그룹 단위로 관리되므로 별도 그룹 테이블이 필요하다.
-- 그룹장 권한 판단을 위해 leader_id를 명시적으로 관리한다.
+| user_id | BIGINT | NOT NULL | PK | 사용자를 식별하는 기본 키 |
+| image_id | BIGINT | NOT NULL | FK(images.image_id) | 프로필 이미지 식별자 |
+| nickname | VARCHAR(20) | NOT NULL |  | 사용자에게 노출되는 닉네임 |
+| is_deleted | TINYINT(1) | NOT NULL |  | 탈퇴 여부 판단을 위한 상태 값 |
+| preferences | JSON | NULL |  | 사용자 개인 추천/설정 정보 |
+| created_at | DATETIME | NOT NULL |  | 사용자 계정 생성 시각 |
+| updated_at | DATETIME | NOT NULL |  | 사용자 정보 마지막 수정 시각 |
 
 ---
 
-## group_members
-
-### 테이블 설명
-사용자와 그룹의 소속 관계를 저장한다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 멤버 ID |
-| group_id | BIGINT | NOT NULL | FK(groups.id) | 그룹 |
-| user_id | BIGINT | NOT NULL | FK(users.id) | 사용자 |
-| role | VARCHAR(20) | NOT NULL |  | 역할 |
-| status | VARCHAR(20) | NOT NULL |  | 참여 상태 |
-
-### 설계 이유
-- 그룹 내 역할과 참여 상태를 관리해야 하므로 단순 FK가 아닌 중간 테이블을 둔다.
-- 동일 그룹 중복 참여를 방지하기 위해 (group_id, user_id)에 UNIQUE 제약을 둔다.
+### 관계 설계 이유
+- 사용자는 게시글, 댓글, 그룹 멤버, 채팅 메시지 등 다수의 엔티티와 관계를 맺으므로 단일 기준 테이블로 관리한다.
+- 프로필 이미지는 재사용 가능 리소스로 판단하여 이미지 정보와 분리하고 `image_id`를 FK로 참조한다.
 
 ---
 
-## trips
-
-### 테이블 설명
-여행 정보 입력 결과로 생성되는 여행 단위 데이터이다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 여행 ID |
-| group_id | BIGINT | NOT NULL | FK(groups.id) | 그룹 |
-| start_date | DATE | NOT NULL |  | 시작일 |
-| end_date | DATE | NOT NULL |  | 종료일 |
-| concept | VARCHAR(50) |  |  | 여행 컨셉 |
-| created_at | DATETIME | NOT NULL |  | 생성 시각 |
-
-### 설계 이유
-- 일정, 채팅, 일정 공유의 기준이 되는 핵심 컨텍스트이므로 분리한다.
-- 여행은 항상 그룹에 속하므로 group_id FK를 사용한다.
+### 제약 및 컬럼 설계 이유
+- `user_id`는 모든 사용자 관련 관계의 기준이 되므로 BIGINT PK로 설정한다.
+- `nickname`은 서비스 내에서 사용자를 식별하는 주요 수단이므로 NOT NULL로 설정한다.
+- `is_deleted` 컬럼을 통해 실제 데이터 삭제 대신 탈퇴 상태를 구분하는 Soft Delete 방식을 사용한다.
+- `preferences`는 사용자별 설정 구조가 유동적이므로 JSON 타입을 사용해 유연하게 관리한다.
 
 ---
 
-## itinerary_items
-
-### 테이블 설명
-여행 일정 결과를 구성하는 개별 일정 단위이다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 일정 ID |
-| trip_id | BIGINT | NOT NULL | FK(trips.id) | 여행 |
-| day | INT | NOT NULL |  | 여행 일차 |
-| time | TIME |  |  | 시간 |
-| place | VARCHAR(100) |  |  | 장소 |
-| memo | TEXT |  |  | 메모 |
-
-### 설계 이유
-- 일정 수정/정렬이 잦아 최소 단위로 분리하여 관리한다.
+### 기능적 역할
+- 로그인 및 인증 이후 사용자 식별 기준
+- 게시글/댓글/채팅/알림의 작성자 및 수신자 정보 제공
+- 마이페이지 및 개인화 기능의 기준 데이터
 
 ---
 
-## posts
+## groups 테이블 정의
 
 ### 테이블 설명
-커뮤니티 게시글의 공통 정보를 저장한다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 게시글 ID |
-| author_id | BIGINT | NOT NULL | FK(users.id) | 작성자 |
-| board_type | VARCHAR(20) | NOT NULL |  | 게시판 타입 |
-| title | VARCHAR(100) | NOT NULL |  | 제목 |
-| content | TEXT | NOT NULL |  | 내용 |
-| created_at | DATETIME | NOT NULL |  | 작성 시각 |
-
-### 설계 이유
-- 게시판 유형은 다르지만 UI/동작 흐름이 동일하므로 단일 테이블로 관리한다.
+`groups` 테이블은 같이 가기 여행을 위한 그룹 정보를 저장하는 테이블이다.  
+여행 생성, 일정 공유, 채팅의 기준 단위로 사용된다.
 
 ---
 
-## comments
-
-### 테이블 설명
-게시글에 작성된 댓글 정보를 저장한다.
-
-### 컬럼 정의
+### 컬럼 목록
 
 | 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
 |---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 댓글 ID |
-| post_id | BIGINT | NOT NULL | FK(posts.id) | 게시글 |
-| author_id | BIGINT | NOT NULL | FK(users.id) | 작성자 |
-| content | TEXT | NOT NULL |  | 댓글 |
-| created_at | DATETIME | NOT NULL |  | 작성 시각 |
-
-### 설계 이유
-- 댓글은 게시글에 종속되므로 post_id FK로 관계를 명확히 한다.
+| id | INT | NOT NULL | PK | 그룹을 식별하는 기본 키 |
+| user_id | INT | NOT NULL | FK(users.user_id) | 그룹장 사용자 ID |
+| invite_code | VARCHAR(20) | NOT NULL |  | 그룹 초대 코드 |
 
 ---
 
-## post_likes
-
-### 테이블 설명
-게시글 좋아요 정보를 저장한다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 좋아요 ID |
-| post_id | BIGINT | NOT NULL | FK(posts.id) | 게시글 |
-| user_id | BIGINT | NOT NULL | FK(users.id) | 사용자 |
-
-### 설계 이유
-- 동일 사용자의 중복 좋아요를 방지하기 위해 복합 UNIQUE 제약을 둔다.
+### 관계 설계 이유
+- 그룹은 반드시 한 명의 그룹장을 기준으로 생성되므로 `user_id`를 통해 그룹장과 직접 연결한다.
+- 그룹 참여 흐름에서 초대 코드 기반 입장이 핵심 기능이기 때문에 `invite_code`를 그룹 자체 속성으로 관리한다.
 
 ---
 
-## images
-
-### 테이블 설명
-게시글에 첨부된 이미지 정보를 저장한다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 이미지 ID |
-| post_id | BIGINT | NOT NULL | FK(posts.id) | 게시글 |
-| image_url | VARCHAR(255) | NOT NULL |  | 이미지 경로 |
+### 제약 및 컬럼 설계 이유
+- `id`는 그룹의 식별 기준이 되므로 PK로 설정한다.
+- `user_id`는 그룹장 권한 판단 및 여행 생성 권한 체크에 사용되므로 NOT NULL FK로 설정한다.
+- `invite_code`는 그룹 참여 시 사용되는 값으로, 그룹 생성 시 반드시 존재해야 하므로 NOT NULL로 설정한다.
+- 초대 코드는 문자열 비교가 빈번하므로 고정 길이가 아닌 VARCHAR 타입을 사용한다.
 
 ---
 
-## notifications
-
-### 테이블 설명
-서비스 내 이벤트 알림 정보를 저장한다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 알림 ID |
-| user_id | BIGINT | NOT NULL | FK(users.id) | 수신자 |
-| type | VARCHAR(30) | NOT NULL |  | 알림 타입 |
-| ref_id | BIGINT |  |  | 원본 ID |
-| message | VARCHAR(255) | NOT NULL |  | 메시지 |
-| is_read | BOOLEAN | NOT NULL |  | 읽음 여부 |
-| created_at | DATETIME | NOT NULL |  | 생성 시각 |
-
-### 설계 이유
-- 다양한 이벤트를 단일 알림 테이블로 관리해 조회 흐름을 단순화한다.
+### 기능적 역할
+- 같이 가기 여행의 논리적 단위 제공
+- 여행 정보 입력 및 일정 결과 생성의 기준
+- 그룹 채팅 및 그룹원 관리의 상위 컨텍스트
 
 ---
 
-## keyword_subscriptions
+## group_members 테이블 정의
 
 ### 테이블 설명
-사용자가 등록한 키워드 알림 정보를 저장한다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 키워드 ID |
-| user_id | BIGINT | NOT NULL | FK(users.id) | 사용자 |
-| keyword | VARCHAR(50) | NOT NULL |  | 키워드 |
-
-### 설계 이유
-- 동일 키워드 중복 등록을 방지하기 위해 (user_id, keyword)에 UNIQUE 제약을 둔다.
+`group_members` 테이블은 사용자와 그룹 간의 소속 관계를 저장하는 테이블이다.  
+같이 가기 여행에서 그룹 참여 여부를 판단하는 기준 테이블로 사용된다.
 
 ---
 
-## chat_rooms
-
-### 테이블 설명
-채팅방 정보를 저장한다.
-
-### 컬럼 정의
+### 컬럼 목록
 
 | 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
 |---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 채팅방 ID |
-| trip_id | BIGINT | NOT NULL | FK(trips.id) | 여행 |
+| id | BIGINT | NOT NULL | PK | 그룹원 식별자 |
+| user_id | BIGINT | NOT NULL | FK(users.user_id) | 사용자 ID |
+| group_id | INT | NOT NULL | FK(groups.id) | 그룹 ID |
 
 ---
 
-## chat_room_members
-
-### 테이블 설명
-채팅방 참여자를 관리한다.
-
-### 컬럼 정의
-
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 참여 ID |
-| room_id | BIGINT | NOT NULL | FK(chat_rooms.id) | 채팅방 |
-| group_member_id | BIGINT | NOT NULL | FK(group_members.id) | 멤버 |
+### 관계 설계 이유
+- 사용자와 그룹은 N:M 관계이므로 이를 해소하기 위해 중간 테이블을 둔다.
+- 그룹에 속한 사용자만 여행 일정 조회, 채팅 참여가 가능하므로 명확한 소속 정보가 필요하다.
+- 그룹장은 `groups.user_id`로 관리하고, 본 테이블에서는 순수한 소속 관계만 표현한다.
 
 ---
 
-## chat_messages
+### 제약 및 컬럼 설계 이유
+- `id`는 그룹원 단위를 식별하기 위한 PK로 사용한다.
+- `user_id`, `group_id`는 각각 사용자와 그룹을 참조하는 FK로 설정하여 데이터 무결성을 보장한다.
+- 한 사용자가 동일 그룹에 중복으로 참여하는 것을 방지하기 위해  
+  `(user_id, group_id)` 조합을 논리적으로 유일한 관계로 사용한다.
 
-### 테이블 설명
-채팅 메시지 정보를 저장한다.
+---
 
-### 컬럼 정의
+### 기능적 역할
+- 그룹 참여 여부 판단
+- 그룹 기반 여행 정보 입력 권한 판단
+- 채팅방 참여자 및 일정 결과 접근 제어 기준
 
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
-| id | BIGINT | NOT NULL | PK | 메시지 ID |
-| room_id | BIGINT | NOT NULL | FK(chat_rooms.id) | 채팅방 |
-| sender_id | BIGINT | NOT NULL | FK(users.id) | 발신자 |
-| content | TEXT | NOT NULL |  | 메시지 |
-| created_at | DATETIME | NOT NULL |  | 전송 시각 |
+---
 
-### 설계 이유
-- 메시지는 대량 생성되므로 채팅방과 분리해 관리한다.
+## trips 테이블 정의서
+
+### 1. 테이블 개요
+
+`trips` 테이블은 하나의 **여행 단위**를 표현하는 테이블로,  
+그룹 내에서 생성되는 실제 여행 계획의 기본 정보를 저장한다.
+
+- 하나의 그룹(`groups`)은 하나 이상의 여행(`trips`)을 가질 수 있다.
+- 여행 생성 시 입력되는 여행 제목, 여행지, 인원 수, 예산, 테마 등 **여행 생성 화면의 입력값**이 그대로 매핑된다.
+- 일정 생성, 채팅, 게시글(일정 공유) 등 이후 기능의 기준 엔티티 역할을 한다.
+
+---
+
+### 2. 컬럼 정의
+
+| 컬럼명 | 타입 | NULL 허용 | PK / FK | 설명 |
+|------|------|----------|--------|------|
+| id | BIGINT | NOT NULL | PK | 여행을 식별하는 기본 키 |
+| group_id | INT | NOT NULL | FK → groups.id | 여행이 속한 그룹 ID |
+| title | VARCHAR(15) | NOT NULL |  | 여행 제목 |
+| arrival_date | DATE | NULL |  | 항공편 도착 날짜 |
+| departure_date | DATE | NULL |  | 항공편 출발 날짜 |
+| arrival_time | TIME | NULL |  | 항공편 도착 시각 |
+| departure_time | TIME | NULL |  | 항공편 출발 시각 |
+| travel_city | VARCHAR(50) | NULL |  | 여행 도시 |
+| members_number | INT | NULL |  | 여행 인원 수 |
+| total_budget | INT | NULL |  | 여행 총 예산 |
+| travel_theme | VARCHAR(10) | NULL |  | 여행 테마 |
+| wanted_place | TEXT | NULL |  | 희망 방문 장소 |
+| persona | VARCHAR(100) | NULL |  | 여행 성향(페르소나) |
+
+---
+
+### 3. PK / FK 관계
+
+- **PK**
+  - `id`
+
+- **FK**
+  - `group_id` → `groups.id`
+    - 하나의 그룹에 여러 여행이 생성될 수 있으므로 1:N 관계
+    - 여행은 반드시 특정 그룹에 속해야 하므로 NOT NULL로 설정
+
+---
+
+### 4. 컬럼 타입 설계 이유
+
+- `title (VARCHAR(15))`
+  - 화면 설계상 여행 제목 글자 수 제한을 반영
+  - 과도한 텍스트 입력을 방지하기 위해 길이 제한
+
+- 날짜 / 시각 컬럼 분리 (`DATE`, `TIME`)
+  - 날짜와 시간을 분리하여 저장함으로써
+    - 날짜 기반 검색
+    - 시간만 필요한 UI 표현
+  - 불필요한 DATETIME 파싱 로직을 줄이기 위함
+
+- `total_budget (INT)`
+  - 예산은 정수 단위로만 입력받는 기획이므로 INT 사용
+  - 소수점 단위 계산이 요구되지 않음
+
+- `wanted_place (TEXT)`
+  - 복수 장소 입력 가능성을 고려하여 길이 제한 없는 TEXT 사용
+
+- `persona (VARCHAR(100))`
+  - 여행 성향 요약 텍스트로, 비교적 짧은 문장 저장 목적
+
+---
+
+### 5. 기능적 역할
+
+- 여행 정보 입력 플로우의 **최종 결과물 저장 테이블**
+- 이후 다음 기능들의 기준이 되는 핵심 엔티티
+  - 일정 생성 및 일정 결과 화면
+  - 채팅 기능
+  - 일정 공유 게시글
+- 그룹 단위 협업 여행의 중심 데이터 구조
+
+---
+
+### 6. 설계 근거 요약
+
+- 여행은 **반드시 그룹에 종속**되므로 `groups`와 FK로 연결
+- 여행 입력 화면의 모든 주요 입력 항목을 단일 테이블에 저장하여
+  - 조회 시 JOIN 복잡도를 최소화
+  - 일정 생성 전 단계의 데이터를 빠르게 참조 가능
+- 현재 서비스 범위(v3)에 맞춰 정규화보다는 **기획 중심의 실용적 구조**를 우선함
+
+---
+
+## itinerary_items 테이블 정의서
+
+### 1. 테이블 설명
+`itinerary_items` 테이블은 하나의 여행(trip) 안에서 **일자별(N일차) 일정 단위**를 관리하기 위한 테이블이다.  
+여행 전체를 한 번에 관리하지 않고, **여행 → 일자 → 일정 항목** 구조로 분리함으로써  
+일정 조회, 수정, 공유 시 UI/기능 단위와 데이터 구조를 일치시키는 것을 목표로 한다.
+
+---
+
+### 2. 컬럼 목록
+
+| 컬럼명 | 데이터 타입 | 제약조건 | PK/FK | 설명 |
+|------|-----------|--------|------|------|
+| id | BIGINT | NOT NULL | PK | 일정 항목을 식별하기 위한 기본 키 |
+| travel_id | BIGINT | NOT NULL | FK → trips.id | 해당 일정이 속한 여행 |
+| day_index | INT | NOT NULL |  | 여행 내 몇 번째 날(N일차)인지 나타내는 값 |
+| place_item_id | BIGINT | NULL | FK (논리적) | 해당 일정에 연결된 장소 항목 |
+
+---
+
+### 3. PK / FK 관계 설명
+- `id`  
+  - 각 일정 항목을 고유하게 식별하기 위한 단일 PK
+- `travel_id`  
+  - 일정은 반드시 하나의 여행에 속하므로 `trips` 테이블과 **1:N 관계**
+- `place_item_id`  
+  - 일정에 장소가 연결되는 경우에만 참조되도록 NULL 허용
+
+---
+
+### 4. 컬럼 설계 이유
+
+- **travel_id (NOT NULL)**  
+  일정은 여행 없이 존재할 수 없으므로 필수 값으로 설정하였다.
+
+- **day_index (NOT NULL)**  
+  날짜를 실제 날짜(Date)로 저장하지 않고 **N일차 개념**으로 관리하여  
+  여행 시작일 변경 시에도 일정 구조가 영향을 받지 않도록 설계하였다.
+
+- **place_item_id (NULL 허용)**  
+  일정 생성 시 장소가 아직 정해지지 않은 경우를 허용하기 위해 NULL 가능하도록 설정하였다.
+
+---
+
+### 5. 기능적 역할
+- 여행 일정 화면에서 **N일차별 일정 묶음 조회**
+- 일정 공유 게시글에서 여행 일정 구조 그대로 활용
+- 일정 수정 시 특정 일자만 부분 수정 가능
+- 채팅/AI 일정 조정 기능에서 최소 단위 데이터로 사용
+
+---
+
+### 6. 설계 근거 요약
+- 여행(trips)과 일정(itinerary_items)을 분리하여 **정규화**
+- 일정의 최소 단위를 “여행의 N일차”로 정의하여 UI 구조와 데이터 구조를 일치
+- 날짜 기반이 아닌 인덱스 기반(day_index) 설계로 일정 유연성 확보
+- 장소는 일정의 하위 개념이므로 직접 포함하지 않고 참조 형태로 유지
+
+---
+
+### 7. 정리
+`itinerary_items`는  
+> “여행을 구성하는 가장 작은 일정 단위”  
+
+를 표현하는 테이블이며,  
+여행 결과 화면, 일정 공유, 채팅 기반 일정 수정 등 **핵심 기능의 기준 데이터 구조**로 사용된다.
+
+---
+
