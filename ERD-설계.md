@@ -23,7 +23,6 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 | 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
 |---|---|---|---|---|
 | user_id | BIGINT | NOT NULL | PK | 사용자를 식별하는 기본 키 |
-| image_id | BIGINT | NOT NULL | FK(images.image_id) | 프로필 이미지 식별자 |
 | nickname | VARCHAR(20) | NOT NULL |  | 사용자에게 노출되는 닉네임 |
 | is_deleted | TINYINT(1) | NOT NULL |  | 탈퇴 여부 판단을 위한 상태 값 |
 | preferences | JSON | NULL |  | 사용자 개인 추천/설정 정보 |
