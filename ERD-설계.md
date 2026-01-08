@@ -707,125 +707,8 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 - 보안 감사 목적의 토큰 사용 이력 테이블 분리 가능
 
 ---
-## 12단계. batch_jobs 테이블 정의서
 
-### 테이블 개요
-`batch_jobs` 테이블은 시스템에서 실행되는 배치 작업(스케줄러 작업)의 메타 정보를 관리하는 테이블이다.  
-각 배치 작업의 종류, 실행 주기, 활성화 여부 등을 저장하며, 실제 실행 이력은 `batch_job_logs` 테이블에서 관리한다.
-
----
-
-### 테이블명
-- **batch_jobs**
-
----
-
-### 테이블 설명
-- 주기적으로 실행되는 배치 작업(알림 발송, 만료 데이터 정리, 통계 집계 등)을 정의하는 테이블
-- 하나의 배치 작업은 여러 번 실행될 수 있으며, 실행 결과는 `batch_job_logs`와 1:N 관계를 가진다
-- 배치 자체의 “정의”에 집중한 테이블
-
----
-
-### 컬럼 정의
-
-| 컬럼명 | 데이터 타입 | 제약조건 | 설명 |
-|------|-----------|--------|------|
-| job_id | BIGINT | PK, NOT NULL | 배치 작업을 식별하기 위한 기본 키 |
-| job_name | VARCHAR(100) | NOT NULL | 배치 작업 이름 (예: EXPIRE_NOTIFICATION_JOB) |
-| job_type | VARCHAR(50) | NOT NULL | 배치 작업 유형 (예: NOTIFICATION, CLEANUP, STATISTICS) |
-| cron_expression | VARCHAR(100) | NOT NULL | 배치 실행 주기를 정의하는 Cron 표현식 |
-| is_active | BOOLEAN | NOT NULL, DEFAULT true | 배치 작업 활성화 여부 |
-| description | VARCHAR(255) | NULL | 배치 작업에 대한 설명 |
-| created_at | DATETIME | NOT NULL | 배치 작업 등록 시각 |
-| updated_at | DATETIME | NOT NULL | 배치 작업 정보 수정 시각 |
-
----
-
-### PK / FK 정보
-- **PK**
-  - `job_id`
-- **FK**
-  - 없음  
-  (실행 로그와의 관계는 `batch_job_logs.job_id`에서 참조)
-
----
-
-### 기능적 역할
-- 시스템 배치 작업의 정의 정보를 관리
-- 스케줄러가 어떤 배치 작업을 언제 실행해야 하는지 판단하는 기준 데이터 제공
-- 배치 작업의 활성/비활성 제어를 통해 운영 중 작업 관리 가능
-
----
-
-### 데이터 타입 선택 근거
-- `cron_expression (VARCHAR)`  
-  → Cron 포맷은 문자열 기반이며, 포맷 확장 가능성이 있어 VARCHAR 사용
-- `is_active (BOOLEAN)`  
-  → 단순 활성/비활성 상태 표현으로 Boolean 타입이 적합
-- `job_type (VARCHAR)`  
-  → ENUM 대신 문자열 사용으로 코드 레벨에서 유연하게 관리
-
----
-
-### 설계 근거 및 향후 확장성
-- 배치 작업 정의(`batch_jobs`)와 실행 이력(`batch_job_logs`)을 분리하여 책임을 명확히 분리
-- 현재는 단일 서버 기준 배치 실행을 가정하지만,  
-  향후 분산 환경에서도 동일한 구조로 확장 가능
-- 새로운 배치 작업 추가 시 테이블 구조 변경 없이 데이터 추가만으로 대응 가능
-
----
-## 13. batch_job_logs
-
-### 테이블 설명
-`batch_job_logs` 테이블은 **배치 작업(batch_jobs)의 실행 이력**을 기록하기 위한 테이블이다.  
-각 배치 작업이 언제 시작되었고, 언제 종료되었으며, 성공/실패 여부와 실패 시 에러 메시지를 저장한다.  
-운영 환경에서 **배치 모니터링, 장애 분석, 재실행 판단**을 위한 핵심 로그 테이블이다.
-
----
-
-### 컬럼 정의
-
-| 컬럼명 | 데이터 타입 | 제약 조건 | PK/FK | 설명 |
-|------|------------|----------|-------|------|
-| log_id | BIGINT | NOT NULL | PK | 배치 실행 로그를 식별하기 위한 기본 키 |
-| job_id | BIGINT | NOT NULL | FK | 실행된 배치 작업 ID |
-| status | ENUM('SUCCESS','FAIL') | NOT NULL |  | 배치 작업 실행 결과 |
-| started_at | DATETIME | NOT NULL |  | 배치 작업 시작 시각 |
-| finished_at | DATETIME | NULL |  | 배치 작업 종료 시각 |
-| error_message | TEXT | NULL |  | 배치 실패 시 에러 메시지 기록 |
-
----
-
-### 관계 (PK / FK)
-- **PK**
-  - `log_id`
-- **FK**
-  - `job_id` → `batch_jobs.job_id`
-
----
-
-### 기능적 역할
-- 배치 작업 실행 단위의 **이력 관리**
-- 성공/실패 여부 기반의 **운영 모니터링**
-- 실패 로그를 통한 **장애 원인 추적**
-- 특정 배치 작업의 **실행 히스토리 조회** 지원
-
----
-
-### 설계 근거 및 확장성
-- 배치 작업 정의(`batch_jobs`)와 실행 로그(`batch_job_logs`)를 분리하여  
-  **정적 정보(정의)**와 **동적 정보(실행 결과)**를 명확히 구분하였다.
-- 실행 결과를 `ENUM('SUCCESS','FAIL')`로 제한하여  
-  상태 해석을 단순화하고 운영 로직 복잡도를 낮췄다.
-- `error_message`를 `TEXT` 타입으로 두어  
-  스택 트레이스 또는 상세 에러 메시지 저장이 가능하다.
-- 향후 실행 소요 시간 분석이 필요할 경우  
-  `started_at`, `finished_at` 기반으로 별도 통계 테이블을 두는 확장이 가능하다.
-
----
-
-## 14. auth_credentials 테이블 정의
+## 12. auth_credentials 테이블 정의
 
 ### 테이블 설명
 `auth_credentials` 테이블은 **사용자의 인증 정보(로그인 정보)**를 저장하는 테이블이다.  
@@ -905,7 +788,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 15. PostedPlan 테이블 정의
+## 13. PostedPlan 테이블 정의
 
 ### 테이블 개요
 **PostedPlan** 테이블은  
@@ -976,7 +859,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 16. posted_places 테이블 정의
+## 14. posted_places 테이블 정의
 
 ### 테이블 설명
 `posted_places` 테이블은 **장소 추천 게시물에 포함된 장소 정보**를 저장하는 테이블이다.  
@@ -1031,7 +914,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## notifications 테이블 정의
+## 15. notifications 테이블 정의
 
 ### 테이블 설명
 `notifications` 테이블은 사용자에게 발생한 알림 정보를 저장하는 테이블이다.  
@@ -1110,7 +993,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## keyword_subscriptions 테이블 정의
+## 16. keyword_subscriptions 테이블 정의
 
 ### 테이블 설명
 `keyword_subscriptions` 테이블은  
@@ -1191,7 +1074,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## images 테이블 정의
+## 17. images 테이블 정의
 
 ### 테이블 설명
 `images` 테이블은 서비스 전반에서 사용되는 **모든 이미지의 메타 정보를 통합 관리하는 테이블**이다.  
@@ -1247,7 +1130,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 20. posted_images 테이블 정의
+## 18. posted_images 테이블 정의
 
 ### 테이블 설명
 `posted_images` 테이블은 **게시물(Post)과 이미지(Image) 간의 관계를 관리하는 매핑 테이블**이다.  
@@ -1305,7 +1188,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 21. user_images 테이블 정의
+## 19. user_images 테이블 정의
 
 ### 테이블 설명
 `user_images` 테이블은 **사용자(User)와 이미지(Image) 간의 관계를 매핑하는 테이블**이다.  
@@ -1367,7 +1250,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 22. 채팅 이미지 테이블 정의
+## 20. 채팅 이미지 테이블 정의
 
 ### 테이블 설명
 채팅 메시지에 첨부된 이미지 정보를 관리하는 테이블이다.  
