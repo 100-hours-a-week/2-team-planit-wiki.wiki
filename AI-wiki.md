@@ -1,5 +1,14 @@
 # 1단계: 모델 API 설계
-## API 엔트포인트 목록
+## 목차
+1. [API 엔트포인트 목록](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/AI-Wiki#api-%EC%97%94%ED%8A%B8%ED%8F%AC%EC%9D%B8%ED%8A%B8-%EB%AA%A9%EB%A1%9D)
+2. [API 호출](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/AI-Wiki#2-api-%ED%98%B8%EC%B6%9C-%EC%98%88%EC%8B%9C)
+
+   a. [`POST /api/v1/itinerary` \[여행 일정 생성)\]](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/AI-Wiki#1-post-apiv1itinerary-%EC%97%AC%ED%96%89-%EC%9D%BC%EC%A0%95-%EC%83%9D%EC%84%B1)
+
+   b. [`POST /api/v1/chatbot` \[AI 챗봇\]](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/AI-Wiki#2-post-apiv1chatbot)
+
+
+## 1. API 엔트포인트 목록
 | 번호  | Endpoint            | 기능                   |
 | --- | ------------------- | -------------------- |
 | 1   | `/api/v1/itinerary` | 테마에 따른 적절한 여행 일정을 생성 |
@@ -21,7 +30,7 @@
 ```
 
 ----
-## 2. API 호출 예시
+## 2. API 호출
 
 ### 1. `POST /api/v1/itinerary` \[여행 일정 생성\]
 #### Request
@@ -143,7 +152,7 @@
 | `itineraries[].activities[].duration`  | integer         | 이벤트에서 머무는 시간(분)                                                                                 |
 | `itineraries[].activities[].memo`      | String          | 참고사항<br>없는 경우: 빈 문자열 ""                                                                         |
 
-##### Status Code
+#### Status Code
 
 | Status Code                | Type                     | message                              | 상황                                    |
 | -------------------------- | ------------------------ | ------------------------------------ | ------------------------------------- |
