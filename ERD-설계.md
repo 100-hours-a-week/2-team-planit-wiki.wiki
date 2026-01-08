@@ -330,86 +330,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## 7. itinerary_item_places 테이블 정의
-
-### 테이블 설명
-`itinerary_item_places` 테이블은 **하나의 일정(itinerary_item)에 포함되는 장소들을 관리**하는 테이블이다.  
-하루 일정 안에서 여러 장소를 **순서, 이동 수단, 소요 시간, 비용, 시작 시각** 등의 메타 정보와 함께 저장한다.
-
-즉,  
-- `itinerary_items` : “n일차 일정”
-- `places` : “장소 마스터”
-- `itinerary_item_places` : “n일차 일정 안에 실제로 방문하는 장소 목록”
-
-을 연결하는 **일정-장소 매핑 테이블**이다.
-
----
-
-### 컬럼 목록
-
-| 컬럼명 | 데이터 타입 | NOT NULL | 설명 |
-|------|-----------|---------|------|
-| id | BIGINT | Y | 일정용 장소 고유 ID (PK) |
-| itinerary_item_id | BIGINT | Y | 일정 ID (`itinerary_items.id`) |
-| place_id | BIGINT | Y | 장소 ID (`places.id`) |
-| place_order | INT | N | 일정 내 방문 순서 |
-| transport_type | VARCHAR(20) | N | 이동 수단 (도보, 대중교통, 차량 등) |
-| duration_minutes | INT | N | 이동/체류 소요 시간(분 단위) |
-| is_first_place | BOOLEAN | N | 첫 방문 장소 여부 |
-| cost | DECIMAL(10,2) | N | 해당 장소 관련 비용 |
-| start_time | TIME | N | 일정 내 시작 시각 |
-
----
-
-### PK / FK 정보
-
-- **PK**
-  - `id`
-
-- **FK**
-  - `itinerary_item_id` → `itinerary_items.id`
-  - `place_id` → `places.id`
-
----
-
-### 기능적 역할
-
-- 하루 일정(`itinerary_items`)에 포함된 **장소 리스트 관리**
-- 장소 간 **방문 순서(place_order)** 표현
-- 이동 수단, 소요 시간, 비용 등 **실제 여행 흐름 데이터 저장**
-- “첫 장소 여부”를 통해 UI에서 출발 지점 강조 가능
-
----
-
-### 데이터 타입 선택 근거
-
-- `place_order (INT)`  
-  → 일정 내 순번 표현에 충분하며 정렬 기준으로 사용
-
-- `duration_minutes (INT)`  
-  → 분 단위 정수값이 가장 직관적이고 계산 용이
-
-- `cost (DECIMAL)`  
-  → 금액 계산 시 **부동소수점 오차 방지**
-
-- `start_time (TIME)`  
-  → 날짜와 무관하게 하루 일정 내 시간 표현에 적합
-
----
-
-### 설계 근거 및 향후 확장성
-
-- 일정(`itinerary_items`)과 장소(`places`)를 **N:M 구조로 분리**
-  - 일정 재사용, 장소 재활용 가능
-- 장소 관련 세부 정보는 `places`에 유지하여 **중복 최소화**
-- 현재는 단일 이동 정보 구조지만,
-  - 향후 교통 상세(거리, 교통비, 경로 등) 테이블 분리 가능
-- 비용/시간 컬럼이 nullable이므로
-  - **자동 생성 일정 / 수동 편집 일정 모두 수용 가능**
-
----
-
-## 8. posts 테이블 정의
+## 7. posts 테이블 정의
 
 ### 테이블 개요
 
@@ -516,7 +437,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## 9. comments 테이블 정의
+## 8. comments 테이블 정의
 
 ### 테이블 설명
 `comments` 테이블은 **게시물(posts)에 작성된 댓글 정보를 저장**하기 위한 테이블이다.  
@@ -588,7 +509,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## 10. post_likes 테이블 정의
+## 9. post_likes 테이블 정의
 
 ### 테이블 설명
 `post_likes` 테이블은 **게시물에 대한 사용자 ‘좋아요’ 반응**을 저장하는 테이블이다.  
@@ -646,7 +567,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## 11. auth_tokens 테이블 정의
+## 10. auth_tokens 테이블 정의
 
 ### 테이블 설명
 `auth_tokens` 테이블은 **사용자 인증을 위한 Refresh Token 정보를 관리**하는 테이블이다.  
@@ -708,7 +629,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 12. auth_credentials 테이블 정의
+## 11. auth_credentials 테이블 정의
 
 ### 테이블 설명
 `auth_credentials` 테이블은 **사용자의 인증 정보(로그인 정보)**를 저장하는 테이블이다.  
@@ -788,7 +709,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 13. PostedPlan 테이블 정의
+## 12. PostedPlan 테이블 정의
 
 ### 테이블 개요
 **PostedPlan** 테이블은  
@@ -859,7 +780,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 14. posted_places 테이블 정의
+## 13. posted_places 테이블 정의
 
 ### 테이블 설명
 `posted_places` 테이블은 **장소 추천 게시물에 포함된 장소 정보**를 저장하는 테이블이다.  
@@ -914,7 +835,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 15. notifications 테이블 정의
+## 14. notifications 테이블 정의
 
 ### 테이블 설명
 `notifications` 테이블은 사용자에게 발생한 알림 정보를 저장하는 테이블이다.  
@@ -993,7 +914,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 16. keyword_subscriptions 테이블 정의
+## 15. keyword_subscriptions 테이블 정의
 
 ### 테이블 설명
 `keyword_subscriptions` 테이블은  
@@ -1074,7 +995,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 17. Images 테이블 정의
+## 16. Images 테이블 정의
 
 ### 테이블 개요
 **images** 테이블은 서비스 전반에서 사용되는 모든 이미지를 통합 관리하는 기본 테이블이다.  
@@ -1141,7 +1062,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 18. posted_images 테이블 정의
+## 17. posted_images 테이블 정의
 
 ### 테이블 설명
 `posted_images` 테이블은 **게시물(Post)과 이미지(Image) 간의 관계를 관리하는 매핑 테이블**이다.  
@@ -1199,7 +1120,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 19. user_images 테이블 정의
+## 18. user_images 테이블 정의
 
 ### 테이블 설명
 `user_images` 테이블은 **사용자(User)와 이미지(Image) 간의 관계를 매핑하는 테이블**이다.  
@@ -1261,7 +1182,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 20. chat_images 테이블 정의
+## 19. chat_images 테이블 정의
 
 ### 테이블 설명
 채팅 메시지에 첨부된 이미지 정보를 관리하는 테이블이다.  
@@ -1315,7 +1236,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 21. batch_job_logs 테이블 정의
+## 20. batch_job_logs 테이블 정의
 
 ### 테이블 설명
 `batch_job_logs` 테이블은 시스템에서 실행되는 **배치 작업의 실행 이력**을 기록하기 위한 테이블이다.  
@@ -1369,7 +1290,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 22. chat_rooms 테이블
+## 21. chat_rooms 테이블
 
 ### 테이블 설명
 `chat_rooms` 테이블은 여행 그룹 단위로 생성되는 **채팅방 정보를 관리**하는 테이블이다.  
@@ -1433,7 +1354,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 23. chat_participants 테이블 정의
+## 22. chat_participants 테이블 정의
 
 ### 테이블 설명
 `chat_participants` 테이블은 **채팅방(chat_rooms)에 참여하고 있는 사용자(그룹원) 목록을 관리**하기 위한 테이블이다.  
@@ -1493,7 +1414,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 24. chat_messages 테이블 정의
+## 23. chat_messages 테이블 정의
 
 ### 테이블 설명
 `chat_messages` 테이블은 채팅방 내에서 주고받은 **개별 채팅 메시지 단위**를 저장하는 테이블이다.  
@@ -1564,7 +1485,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 25. ai_chat_messages 테이블 정의
+## 24. ai_chat_messages 테이블 정의
 
 ### 테이블 설명
 `ai_chat_messages` 테이블은 채팅방 내에서 **AI 챗봇이 생성한 메시지**를 저장하는 테이블이다.  
@@ -1626,6 +1547,85 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
   - 토큰 사용량, 비용 컬럼 추가
 - 사용자 메시지와 AI 메시지를 분리한 구조이기 때문에
   **AI 기능 고도화 시에도 기존 채팅 구조에 영향 없이 확장 가능**
+
+---
+
+## 25. itinerary_item_places 테이블 정의
+
+### 테이블 설명
+`itinerary_item_places` 테이블은 **하나의 일정(itinerary_item)에 포함되는 장소들을 관리**하는 테이블이다.  
+하루 일정 안에서 여러 장소를 **순서, 이동 수단, 소요 시간, 비용, 시작 시각** 등의 메타 정보와 함께 저장한다.
+
+즉,  
+- `itinerary_items` : “n일차 일정”
+- `places` : “장소 마스터”
+- `itinerary_item_places` : “n일차 일정 안에 실제로 방문하는 장소 목록”
+
+을 연결하는 **일정-장소 매핑 테이블**이다.
+
+---
+
+### 컬럼 목록
+
+| 컬럼명 | 데이터 타입 | NOT NULL | 설명 |
+|------|-----------|---------|------|
+| id | BIGINT | Y | 일정용 장소 고유 ID (PK) |
+| itinerary_item_id | BIGINT | Y | 일정 ID (`itinerary_items.id`) |
+| place_id | BIGINT | Y | 장소 ID (`places.id`) |
+| place_order | INT | N | 일정 내 방문 순서 |
+| transport_type | VARCHAR(20) | N | 이동 수단 (도보, 대중교통, 차량 등) |
+| duration_minutes | INT | N | 이동/체류 소요 시간(분 단위) |
+| is_first_place | BOOLEAN | N | 첫 방문 장소 여부 |
+| cost | DECIMAL(10,2) | N | 해당 장소 관련 비용 |
+| start_time | TIME | N | 일정 내 시작 시각 |
+
+---
+
+### PK / FK 정보
+
+- **PK**
+  - `id`
+
+- **FK**
+  - `itinerary_item_id` → `itinerary_items.id`
+  - `place_id` → `places.id`
+
+---
+
+### 기능적 역할
+
+- 하루 일정(`itinerary_items`)에 포함된 **장소 리스트 관리**
+- 장소 간 **방문 순서(place_order)** 표현
+- 이동 수단, 소요 시간, 비용 등 **실제 여행 흐름 데이터 저장**
+- “첫 장소 여부”를 통해 UI에서 출발 지점 강조 가능
+
+---
+
+### 데이터 타입 선택 근거
+
+- `place_order (INT)`  
+  → 일정 내 순번 표현에 충분하며 정렬 기준으로 사용
+
+- `duration_minutes (INT)`  
+  → 분 단위 정수값이 가장 직관적이고 계산 용이
+
+- `cost (DECIMAL)`  
+  → 금액 계산 시 **부동소수점 오차 방지**
+
+- `start_time (TIME)`  
+  → 날짜와 무관하게 하루 일정 내 시간 표현에 적합
+
+---
+
+### 설계 근거 및 향후 확장성
+
+- 일정(`itinerary_items`)과 장소(`places`)를 **N:M 구조로 분리**
+  - 일정 재사용, 장소 재활용 가능
+- 장소 관련 세부 정보는 `places`에 유지하여 **중복 최소화**
+- 현재는 단일 이동 정보 구조지만,
+  - 향후 교통 상세(거리, 교통비, 경로 등) 테이블 분리 가능
+- 비용/시간 컬럼이 nullable이므로
+  - **자동 생성 일정 / 수동 편집 일정 모두 수용 가능**
 
 ---
 
