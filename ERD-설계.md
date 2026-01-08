@@ -100,6 +100,16 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
+### 인덱스 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+|--------|------|------|----------|
+| PK_groups | group_id | PK | 그룹을 식별하는 기본 키 |
+| idx_groups_user_id | user_id | INDEX | 그룹장 기준 그룹 조회 |
+| UK_groups_invite_code | invite_code | UNIQUE | 초대 코드 기반 그룹 조회 및 중복 방지 |
+
+---
+
 ## 3. group_members 테이블 정의
 
 ### 테이블 설명
@@ -137,6 +147,17 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 - 그룹 참여 여부 판단
 - 그룹 기반 여행 정보 입력 권한 판단
 - 채팅방 참여자 및 일정 결과 접근 제어 기준
+
+---
+
+### 인덱스 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+|--------|------|------|----------|
+| PK_group_members | id | PK | 그룹원 레코드 식별을 위한 기본 키 |
+| UK_group_members_user_group | (user_id, group_id) | UNIQUE | 동일 사용자의 동일 그룹 중복 가입 방지 |
+| idx_group_members_group_id | group_id | INDEX | 그룹별 참여 사용자 목록 조회 |
+| idx_group_members_user_id | user_id | INDEX | 사용자가 참여 중인 그룹 목록 조회 |
 
 ---
 
@@ -216,6 +237,17 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 
 ---
 
+### 인덱스 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+|--------|------|------|----------|
+| PK_trips | id | PK | 여행을 식별하는 기본 키 |
+| idx_trips_group_id | group_id | INDEX | 그룹별 여행 조회 |
+| idx_trips_travel_city | travel_city | INDEX | 여행 도시 기준 조회 |
+| idx_trips_travel_theme | travel_theme | INDEX | 여행 테마 기준 조회 |
+
+---
+
 ## 5. itinerary_items 테이블 정의
 
 ### 테이블 설명
@@ -285,6 +317,16 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 
 ---
 
+### 인덱스 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+|--------|------|------|----------|
+| PK_itinerary_items | id | PK | 일정 항목을 식별하는 기본 키 |
+| idx_itinerary_items_travel_id | travel_id | INDEX | 여행별 일정 항목 조회 |
+| idx_itinerary_items_travel_day | (travel_id, day_index) | INDEX | 여행 내 일차별 일정 조회 |
+
+---
+
 ## 6. places 테이블 정의
 
 ### 테이블 설명
@@ -343,6 +385,16 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 - 위도/경도(`latitude`, `longitude`) 컬럼 추가 시 지도 기반 거리 계산 가능
 - 장소 카테고리(식당, 관광지 등) 컬럼 추가 가능
 - 외부 장소 API 연동 시 `external_place_id` 컬럼 확장 가능
+
+---
+
+### 인덱스 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+|--------|------|------|----------|
+| PK_places | place_id | PK | 장소를 식별하는 기본 키 |
+| idx_places_name | name | INDEX | 장소 이름 기준 검색 |
+| idx_places_city | city | INDEX | 도시 기준 장소 조회 |
 
 ---
 
@@ -453,6 +505,18 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 
 ---
 
+### 인덱스 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+|--------|------|------|----------|
+| PK_posts | post_id | PK | 게시글을 식별하는 기본 키 |
+| idx_posts_user_id | user_id | INDEX | 사용자 작성 게시글 조회 |
+| idx_posts_board_type_created | (board_type, created_at) | INDEX | 게시판 유형별 최신 게시글 조회 |
+| idx_posts_deleted_at | deleted_at | INDEX | 삭제되지 않은 게시글 필터링 |
+
+
+---
+
 ## 8. comments 테이블 정의
 
 ### 테이블 설명
@@ -525,10 +589,22 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 
 ---
 
-## 9. post_likes 테이블 정의
+### 인덱스 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+|--------|------|------|----------|
+| PK_comments | comment_id | PK | 댓글을 식별하는 기본 키 |
+| idx_comments_post_id_created | (post_id, created_at) | INDEX | 게시글별 댓글 최신순 조회 |
+| idx_comments_author_id | author_id | INDEX | 사용자 작성 댓글 조회 |
+| idx_comments_deleted_at | deleted_at | INDEX | 삭제되지 않은 댓글 필터링 |
+
+
+---
+
+## 9. likes 테이블 정의
 
 ### 테이블 설명
-`post_likes` 테이블은 **게시물에 대한 사용자 ‘좋아요’ 반응**을 저장하는 테이블이다.  
+`likes` 테이블은 **게시물에 대한 사용자 ‘좋아요’ 반응**을 저장하는 테이블이다.  
 한 사용자는 하나의 게시물에 대해 최대 1번만 좋아요를 누를 수 있으며,  
 게시물 상세 조회 시 좋아요 수 집계 및 사용자의 좋아요 여부 판단에 사용된다.
 
@@ -562,7 +638,7 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 ---
 
 ### 설계 근거
-- 좋아요는 **게시물과 사용자 간 N:M 관계**이므로 별도의 중간 테이블로 분리
+- 좋아요는 **게시물과 사용자 간 다대다 관계**이므로 별도의 중간 테이블로 분리
 - 단순 카운트 컬럼(posts.like_count)을 두지 않고 이벤트성 데이터로 관리하여 데이터 정합성 유지
 - 생성 시각(`created_at`)을 보관하여 “최근 인기 게시물” 등의 기준 확장 가능
 
@@ -580,6 +656,18 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 - 현재는 게시물 좋아요 전용이지만,
   추후 댓글 좋아요 등으로 확장 시 `target_type`, `target_id` 구조로 일반화 가능
 - 소프트 삭제(`deleted_at`) 컬럼을 추가하여 좋아요 이력 보존 형태로 확장 가능
+
+---
+
+### 인덱스 설계 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설명 |
+|---------|------|------|------|
+| PK_likes | like_id | PK | 좋아요 레코드를 식별하는 기본 키 |
+| UK_likes_user_post | (user_id, post_id) | UNIQUE | 동일 사용자의 게시물 중복 좋아요 방지 |
+| IDX_likes_post | post_id | INDEX | 게시물별 좋아요 수 집계 및 조회 성능 향상 |
+| IDX_likes_user | user_id | INDEX | 사용자가 누른 좋아요 목록 조회 성능 향상 |
+| IDX_likes_created_at | created_at | INDEX | 좋아요 생성 시간 기준 정렬 및 최근 활동 조회 대비 |
 
 ---
 
@@ -642,6 +730,18 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 - 동일 구조로 Access Token 이력 관리 테이블 추가 가능
 - 디바이스 정보(User-Agent, IP 등)를 컬럼으로 확장 가능
 - 보안 감사 목적의 토큰 사용 이력 테이블 분리 가능
+
+---
+
+### auth_tokens 테이블 인덱스 설계
+
+| 인덱스명 | 컬럼 | 유형 | 설명 |
+|--------|------|------|------|
+| PK_auth_tokens | token_id | PRIMARY KEY | 인증 토큰 레코드를 식별하기 위한 기본 키 |
+| IDX_auth_tokens_user_id | user_id | INDEX | 특정 사용자의 인증 토큰 목록 조회 및 토큰 무효화 처리 성능 향상 |
+| UQ_auth_tokens_refresh_token | refresh_token | UNIQUE | Refresh Token 중복 발급 방지 및 토큰 검증 시 단건 조회 성능 보장 |
+| IDX_auth_tokens_expires_at | expires_at | INDEX | 만료된 Refresh Token 정리 및 만료 여부 판단 쿼리 최적화 |
+| IDX_auth_tokens_user_revoked | user_id, is_revoked | COMPOSITE INDEX | 사용자별 로그아웃/강제 만료된 토큰 조회 성능 향상 |
 
 ---
 
@@ -725,6 +825,17 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
+### auth_credentials 테이블 인덱스 설계
+
+| 인덱스명 | 컬럼 | 유형 | 설명 |
+|--------|------|------|------|
+| PK_auth_credentials | credential_id | PRIMARY KEY | 인증 정보 레코드를 식별하기 위한 기본 키 |
+| UQ_auth_credentials_username | username | UNIQUE | 로그인 시 사용하는 사용자 아이디의 중복 방지 및 단건 조회 성능 보장 |
+| IDX_auth_credentials_user_id | user_id | INDEX | 사용자 기준 인증 정보 조회 및 회원 탈퇴/비활성화 처리 성능 향상 |
+| IDX_auth_credentials_provider | provider_type | INDEX | 인증 제공자 유형(LOCAL) 기준 조회 시 성능 최적화 |
+
+---
+
 ## 12. posted_plans 테이블 정의
 
 ### 테이블 설명
@@ -800,6 +911,17 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
+### posted_plans 테이블 인덱스 설계
+
+| 인덱스명 | 컬럼 | 유형 | 설명 |
+|--------|------|------|------|
+| PK_posted_plans | posted_plan_id | PRIMARY KEY | 게시물-여행 일정 매핑 레코드를 식별하기 위한 기본 키 |
+| IDX_posted_plans_post_id | post_id | INDEX | 특정 게시물에 연결된 여행 일정 조회 성능 향상 |
+| IDX_posted_plans_trip_id | trip_id | INDEX | 특정 여행 일정이 어떤 게시물에 공유되었는지 조회 성능 향상 |
+| UQ_posted_plans_post_trip | post_id, trip_id | UNIQUE COMPOSITE | 동일 게시물에 동일 여행 일정이 중복 매핑되는 것을 방지 |
+
+---
+
 ## 13. posted_places 테이블 정의
 
 ### 테이블 설명
@@ -852,6 +974,17 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
   - 향후 **리뷰 내용**, **방문 날짜**, **태그**, **사진** 등의 컬럼 추가 가능
 - 사용자별 장소 평가 기능이 필요해질 경우,
   - `posted_places`를 기준으로 별도의 리뷰 테이블을 확장 가능
+
+---
+
+### posted_places 테이블 인덱스 설계
+
+| 인덱스명 | 컬럼 | 유형 | 설명 |
+|--------|------|------|------|
+| PK_posted_places | posted_place_id | PRIMARY KEY | 게시물-장소 매핑 레코드를 식별하기 위한 기본 키 |
+| IDX_posted_places_post_id | post_id | INDEX | 특정 게시물에 연결된 장소 목록 조회 성능 향상 |
+| IDX_posted_places_place_id | place_id | INDEX | 특정 장소가 어떤 게시물에 추천되었는지 역방향 조회 성능 향상 |
+| UQ_posted_places_post_place | post_id, place_id | UNIQUE COMPOSITE | 동일 게시물에 동일 장소가 중복 등록되는 것을 방지 |
 
 ---
 
@@ -931,6 +1064,17 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
   → 게시물/댓글 원본을 조회하지 않고도 빠른 알림 리스트 렌더링이 가능하다.
 - 사용자 기준(`user_id`) 조회가 빈번하므로  
   → `(user_id, created_at)` 복합 인덱스 추가에 용이한 구조이다.
+
+---
+
+### notifications 테이블 인덱스 설계
+
+| 인덱스명                        | 컬럼 구성                          | 목적 |
+|---------------------------------|------------------------------------|------|
+| idx_notifications_user_created  | (user_id, created_at DESC)         | 사용자별 알림 최신순 조회 |
+| idx_notifications_user_read     | (user_id, is_read)                 | 사용자별 읽지 않은 알림 필터링 |
+| idx_notifications_post          | (post_id)                          | 게시물 기준 알림 조회 |
+
 
 ---
 
@@ -1015,6 +1159,18 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
+### keyword_subscriptions 테이블 인덱스 설계
+
+| 인덱스명 | 컬럼 | 유형 | 설명 |
+|---------|------|------|------|
+| PK_keyword_subscriptions | subscription_id | PRIMARY KEY | 키워드 알림 구독을 식별하기 위한 기본 키. 각 구독 레코드를 유일하게 식별한다. |
+| IDX_keyword_subscriptions_user_id | user_id | INDEX | 특정 사용자가 등록한 키워드 알림 목록을 조회하기 위한 인덱스. 마이페이지, 알림 설정 화면에서 사용된다. |
+| UQ_keyword_subscriptions_user_keyword | (user_id, keyword) | UNIQUE | 한 사용자가 동일한 키워드를 중복 등록하는 것을 방지하기 위한 복합 유니크 인덱스. 키워드 알림 중복 구독 방지 목적이다. |
+| IDX_keyword_subscriptions_keyword | keyword | INDEX | 게시글 작성 시 키워드 알림 대상 사용자를 탐색하기 위한 인덱스. 특정 키워드를 구독한 사용자 목록 조회에 사용된다. |
+
+
+---
+
 ## 16. Images 테이블 정의
 
 ### 테이블 개요
@@ -1082,6 +1238,17 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
+### images 테이블 인덱스 설계
+
+| 인덱스명 | 컬럼 | 유형 | 설명 |
+|---------|------|------|------|
+| PK_images | image_id | PRIMARY KEY | 이미지 레코드를 식별하기 위한 기본 키. 각 이미지 엔티티를 유일하게 식별한다. |
+| IDX_images_status | status | INDEX | 활성(ACTIVE) 상태의 이미지만 조회하기 위한 인덱스. 게시글/프로필 등에서 노출 가능한 이미지를 필터링할 때 사용된다. |
+| IDX_images_created_at | created_at | INDEX | 이미지 업로드 시점 기준 정렬 또는 최신 이미지 조회를 위한 인덱스. 관리 화면 및 정렬 로직에서 사용된다. |
+| UQ_images_s3_key | s3_key | UNIQUE | S3 객체 키의 중복 저장을 방지하기 위한 유니크 인덱스. 하나의 S3 객체가 하나의 이미지 레코드에만 매핑되도록 보장한다. |
+
+---
+
 ## 17. posted_images 테이블 정의
 
 ### 테이블 설명
@@ -1137,6 +1304,18 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 - 게시물과 이미지를 **1:N 구조로 분리**하여 중복 저장을 방지하고 데이터 정합성을 유지함
 - 이미지 자체 정보(`images`)와 게시물 내 사용 정보(`posted_images`)를 분리하여 **역할 책임을 명확히 구분**
 - 대표 이미지 정책이나 이미지 유형이 추가되더라도 컬럼 확장 없이 대응 가능
+
+---
+
+### posted_images 테이블 인덱스 설계
+
+| 인덱스명 | 컬럼 | 유형 | 설명 |
+|---------|------|------|------|
+| PK_posted_images | id | PRIMARY KEY | 게시물-이미지 관계 레코드를 식별하기 위한 기본 키. |
+| IDX_posted_images_post_id | post_id | INDEX | 특정 게시물에 연결된 이미지 목록을 조회하기 위한 인덱스. 게시물 상세 조회 시 사용된다. |
+| IDX_posted_images_image_id | image_id | INDEX | 특정 이미지가 어떤 게시물에 사용되었는지 확인하기 위한 인덱스. 이미지 관리 및 참조 추적 용도이다. |
+| UQ_posted_images_post_image | (post_id, image_id) | UNIQUE | 하나의 게시물에 동일한 이미지가 중복 연결되는 것을 방지하기 위한 복합 유니크 인덱스. |
+| IDX_posted_images_post_order | (post_id, image_order) | INDEX | 게시물 내 이미지 노출 순서를 기준으로 정렬 조회하기 위한 인덱스. 이미지 갤러리 렌더링에 사용된다. |
 
 ---
 
@@ -1202,6 +1381,17 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
+### user_images 테이블 인덱스 설계
+
+| 인덱스명 | 인덱스 컬럼 | 유형 | 설명 |
+|---------|------------|------|------|
+| PK_user_images | (id) | PK | user_images 테이블의 기본 키로, 각 사용자-이미지 관계를 고유하게 식별 |
+| IDX_user_images_user_id | (user_id) | INDEX | 특정 사용자의 프로필 이미지 조회 및 사용자 이미지 관리 시 빠른 조회를 위해 사용 |
+| IDX_user_images_image_id | (image_id) | INDEX | 이미지 기준으로 연결된 사용자 조회 또는 이미지 삭제/정합성 처리 시 사용 |
+| UQ_user_images_user_id | (user_id) | UNIQUE | 사용자당 하나의 프로필 이미지만 연결되도록 보장하기 위한 유니크 제약 |
+
+---
+
 ## 19. chat_images 테이블 정의
 
 ### 테이블 설명
@@ -1256,6 +1446,17 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
+### chat_images 테이블 인덱스 설계
+
+| 인덱스명 | 인덱스 컬럼 | 유형 | 설명 |
+|---------|------------|------|------|
+| PK_chat_images | (id) | PK | chat_images 테이블의 기본 키로, 채팅 이미지 레코드를 고유하게 식별 |
+| IDX_chat_images_message_id | (message_id) | INDEX | 특정 채팅 메시지에 첨부된 이미지 목록을 빠르게 조회하기 위해 사용 |
+| IDX_chat_images_image_id | (image_id) | INDEX | 이미지 기준으로 연결된 채팅 메시지를 조회하거나 이미지 삭제 시 참조 무결성 검증에 사용 |
+| UQ_chat_images_message_image | (message_id, image_id) | UNIQUE | 하나의 채팅 메시지에 동일한 이미지가 중복 연결되는 것을 방지 |
+
+---
+
 ## 20. batch_job_logs 테이블 정의
 
 ### 테이블 설명
@@ -1307,6 +1508,17 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
   현재는 `SUCCESS / PARTIAL / FAIL`만 사용하지만 추후 상태 코드가 추가되어도 확장 가능하다.
 - 실행 시각(`executed_at`)을 기준으로 배치 실행 히스토리를 시간 순으로 추적할 수 있어  
   운영 로그 및 모니터링 용도로 활용하기 적합하다.
+
+---
+
+### batch_job_logs 테이블 인덱스 설계
+
+| 인덱스명 | 인덱스 컬럼 | 유형 | 설명 |
+|---------|------------|------|------|
+| PK_batch_job_logs | (batch_job_log_id) | PK | 배치 실행 이력을 고유하게 식별하는 기본 키 |
+| IDX_batch_job_logs_job_name | (job_name) | INDEX | 특정 배치 작업(job_name)의 실행 이력 목록을 빠르게 조회하기 위해 사용 |
+| IDX_batch_job_logs_executed_at | (executed_at) | INDEX | 배치 실행 시간 기준 정렬 및 기간별 이력 조회 성능 향상을 위해 사용 |
+| IDX_batch_job_logs_status | (status) | INDEX | SUCCESS / PARTIAL / FAIL 상태별 배치 실행 결과 필터링 조회를 위해 사용 |
 
 ---
 
@@ -1374,6 +1586,13 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
+| 인덱스명 | 컬럼 | 인덱스 유형 | 목적 |
+|---------|------|------------|------|
+| pk_chat_rooms | room_id | PRIMARY | 채팅방 단건 조회 및 식별 |
+| idx_chat_rooms_group_id | group_id | UNIQUE | 그룹 → 채팅방 1:1 조회 보장 및 성능 최적화 |
+
+---
+
 ## 22. chat_participants 테이블 정의
 
 ### 테이블 설명
@@ -1431,6 +1650,17 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 > ※ 현재 ERD에는 반영하지 않았으나, 확장 시 고려 가능
 
 - 참여 상태 (ACTIVE / LEFT / KICKED)
+
+---
+
+### chat_participants 인덱스 설계
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+|--------|------|------|----------|
+| PK_chat_participants | participants_id | PK | 채팅방 참여자 레코드의 유일성 보장 |
+| IDX_chat_participants_room_id | room_id | INDEX | 채팅방 입장 시 참여자 목록 조회 성능 향상 |
+| IDX_chat_participants_group_member | id | INDEX | 그룹 멤버 기준 참여 채팅방 조회 |
+| UQ_chat_participants_room_member | room_id, id | UNIQUE | 하나의 채팅방에 동일 그룹 멤버 중복 참여 방지 |
 
 ---
 
@@ -1505,6 +1735,18 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
+### chat_messages 인덱스 설계
+
+| 인덱스명 | 컬럼 | 인덱스 유형 | 설계 이유 |
+|--------|------|-----------|---------|
+| PK_chat_messages | id | PRIMARY KEY | 채팅 메시지 고유 식별자 |
+| IDX_chat_messages_room_id_created_at | room_id, created_at | BTREE | 채팅방별 메시지 시간순 조회 (가장 핵심 쿼리) |
+| IDX_chat_messages_room_id | room_id | BTREE | 채팅방 단위 메시지 조회 |
+| IDX_chat_messages_participants_id | participants_id | BTREE | 특정 참여자가 보낸 메시지 조회 |
+| IDX_chat_messages_room_id_has_image | room_id, has_image | BTREE | 채팅방 내 이미지 포함 메시지 필터링 |
+
+---
+
 ## 24. ai_chat_messages 테이블 정의
 
 ### 테이블 설명
@@ -1567,6 +1809,15 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
   - 토큰 사용량, 비용 컬럼 추가
 - 사용자 메시지와 AI 메시지를 분리한 구조이기 때문에
   **AI 기능 고도화 시에도 기존 채팅 구조에 영향 없이 확장 가능**
+
+---
+
+### ai_chat_messages 인덱스 설계
+
+| 인덱스명 | 컬럼 | 인덱스 타입 | 설명 |
+|---------|------|-------------|------|
+| PK_ai_chat_messages | id | PRIMARY KEY | AI 채팅 메시지 식별용 기본 키 |
+| IDX_ai_chat_messages_room_created | room_id, created_at | BTREE | 특정 채팅방의 AI 메시지를 생성 시간 순으로 조회 |
 
 ---
 
@@ -1646,6 +1897,88 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
   - 향후 교통 상세(거리, 교통비, 경로 등) 테이블 분리 가능
 - 비용/시간 컬럼이 nullable이므로
   - **자동 생성 일정 / 수동 편집 일정 모두 수용 가능**
+
+---
+
+### itinerary_item_places 인덱스 설계
+
+| 인덱스명 | 컬럼 | 인덱스 타입 | 설계 이유 |
+|---------|------|------------|----------|
+| PK_itinerary_item_places | id | PRIMARY KEY | 일정용 장소 레코드를 유일하게 식별하기 위한 기본 키 |
+| IDX_itinerary_item_places_itinerary_item_id | itinerary_item_id | INDEX | 일정 상세 조회 시 특정 itinerary_item에 포함된 장소 목록을 빠르게 조회하기 위함 |
+| IDX_itinerary_item_places_itinerary_item_order | itinerary_item_id, place_order | INDEX | 일정 내 장소를 방문 순서(place_order) 기준으로 정렬 조회하기 위함 |
+| IDX_itinerary_item_places_place_id | place_id | INDEX | 특정 장소가 어떤 일정들에 포함되어 있는지 조회하기 위함 |
+
+---
+
+## 26. post_ranking_snapshots 테이블 정의
+
+### 테이블 설명
+`post_ranking_snapshots` 테이블은 **특정 시점(일간/주간 등)에 계산된 게시물 랭킹 결과를 스냅샷 형태로 저장**하기 위한 테이블이다.  
+실시간으로 변하는 좋아요/댓글/조회수를 매번 계산하지 않고, **랭킹 기준 시점의 결과를 고정 데이터로 보존**하여  
+추천 탭, 랭킹 페이지, 히스토리 분석 등에 활용한다.
+
+---
+
+### 컬럼 목록
+
+| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
+|------|------|---------|------|------|
+| snapshot_id | BIGINT | NOT NULL | PK | 랭킹 스냅샷 식별자 |
+| post_id | BIGINT | NOT NULL | FK | 랭킹 대상 게시물 ID |
+| snapshot_date | VARCHAR(30) | NOT NULL |  | 랭킹 기준 날짜 또는 범위 식별 값 (예: `2024-10-01`, `2024-W40`) |
+| score | INT | NOT NULL |  | 랭킹 계산 결과 점수 |
+| likes | INT | NOT NULL |  | 스냅샷 생성 시점의 좋아요 수 |
+| comments | INT | NOT NULL |  | 스냅샷 생성 시점의 댓글 수 |
+| views | INT | NULL |  | 스냅샷 생성 시점의 조회 수 |
+| created_at | DATETIME | NULL |  | 랭킹 스냅샷 생성 시각 |
+
+---
+
+### 키 구조
+- **PK**
+  - `snapshot_id`
+- **FK**
+  - `post_id` → `posts.post_id`
+
+---
+
+### 기능적 역할
+- 게시물 랭킹 결과를 **시점 기준으로 고정 저장**
+- 추천 탭 / 랭킹 화면에서 **빠른 조회 성능 확보**
+- 과거 랭킹 기록을 기반으로 한 **분석 및 통계 처리 가능**
+- “실시간 계산”이 아닌 “사전 계산 + 조회” 구조로 서버 부하 감소
+
+---
+
+### 설계 근거 및 데이터 타입 선택 이유
+- `snapshot_date (VARCHAR)`
+  - 날짜(`YYYY-MM-DD`)뿐 아니라 주간(`YYYY-WW`), 범위 식별자 등 **유연한 표현을 허용**하기 위해 문자열 사용
+- `score (INT)`
+  - 좋아요/댓글/조회수 기반 가중치 계산 결과로, **정수 점수 체계**에 적합
+- `likes`, `comments`, `views`
+  - 스냅샷 당시의 값을 그대로 보존하여 **랭킹 재현 가능성 확보**
+- `created_at`
+  - 실제 랭킹 계산 배치가 실행된 시점을 명확히 기록
+
+---
+
+### 설계 포인트 및 향후 확장성
+- 현재는 **게시물 단위 랭킹 스냅샷**이지만,
+  - 향후 `ranking_type (ENUM: DAILY, WEEKLY, MONTHLY)`
+  - 또는 `ranking_scope (전체, 게시판별, 지역별)` 컬럼 추가로 확장 가능
+- 랭킹 계산 로직이 복잡해져도 **기존 스냅샷 구조는 변경 없이 유지 가능**
+- 추천 로직, 개인화 랭킹 도입 시에도 **기준 데이터 레이어로 재사용 가능**
+
+---
+
+### post_ranking_snapshots 인덱스 정의
+
+| 인덱스명 | 컬럼 | 인덱스 타입 | 설명 |
+|---------|------|-------------|------|
+| PK_post_ranking_snapshots | snapshot_id | PRIMARY KEY | 랭킹 스냅샷 식별용 기본 키 |
+| IDX_post_ranking_snapshots_date_score | snapshot_date, score | BTREE | 특정 랭킹 기준일의 게시물 랭킹 목록 조회용 (점수 기준 정렬) |
+| IDX_post_ranking_snapshots_post_date | post_id, snapshot_date | BTREE | 특정 게시물의 랭킹 이력 조회 |
 
 ---
 
