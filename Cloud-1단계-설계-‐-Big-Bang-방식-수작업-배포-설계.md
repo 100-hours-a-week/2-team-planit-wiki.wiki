@@ -67,7 +67,20 @@
             - 장점: 콘솔 UI, 기술 문서, 고객 문의가 100% 한글로 진입장벽이 비교적 낮다. CSAP(한국 클라우드 보안 인증)이 최고등급이고, 한국 내 사용자 대상으로 지연시간이 5ms 미만이다.
             - 단점: 레퍼런스가 현저히 적어 처음 이용해본다면 외부 도구를 연동하기 위해 많은 시간을 할애해야 한다.
             - 서비스 검증 단계로 보안과 동작 속도가 최우선 순위가 아니고, 비용을 감수하면서 선택할 메리트가 없다고 판단하여 후보에서 제외하였다.
-        - 비용 비교
+
+속성 | 아마존 웹 서비스 (AWS) | Microsoft Azure | 구글 클라우드 플랫폼 (GCP) | 네이버 클라우드 플랫폼 (NCP)
+-- | -- | -- | -- | --
+특징 및 서비스 | 200개 이상의 광범위한 서비스, 전 세계 가장 높은 점유율 보유함. | MS 소프트웨어 생태계와의 강력한 통합 제공함. | 데이터 분석, AI 및 머신러닝 분야에 특화됨. | 국내 최대 규모의 서비스(200개 이상) 및 한국어 기술 지원에 최적화됨.
+컴퓨팅 기능 | EC2 (Elastic Compute Cloud) | Virtual Machines | Compute Engine | Server (Classic/VPC), GPU Server
+고객 기반 | 넷플릭스, 에어비앤비 등 | 어도비, HP, NBC 뉴스 등 | 트위터, 페이팔, 블룸버그 등 | 배달의민족, 야놀자, 주요 공공기관 및 금융사 등
+하이브리드 지원 | VMware Cloud on AWS 등을 통해 파트너십 기반 지원함. | Azure Stack 등을 통해 가장 포괄적인 하이브리드 기능을 제공함. | Anthos, GKE 등을 통해 멀티/하이브리드 환경을 지원함. | NCP Outposts, Hybrid Cloud 구성 등 국내 전용 회선 기반의 하이브리드 지원함.
+앱 및 PaaS 배포 | Elastic Beanstalk 등 배포 솔루션 중심임. | App Service 등 호스팅 및 배포 기능이 매우 광범위함. | App Engine 등 제공하나 타사 대비 제한적임. | Cloud Functions, App Runner 등 국내 개발 환경에 맞춘 배포 도구 제공함.
+오픈 소스 역량 | K8s 등 오픈 소스 생태계에 적극 기여함. | GitHub 인수 후 오픈 소스 지원을 대폭 강화함. | Kubernetes, TensorFlow 등 핵심 기술을 개발/주도함. | ncloud 전용 CLI 및 오픈 소스 기반의 검색, DB 서비스 연동 지원함.
+가격 | 초 단위 요금제(일부 서비스) 적용함. | 컨테이너 등 일부 항목에 초 단위 요금 부과함. | 초 단위 요금 청구 및 지속 사용 할인 제공함. | 대부분 시간/월 단위 청구하며, 원화 결제로 환율 변동 리스크가 없음.
+
+출처: (https://www.apptunix.com/blog/aws-vs-azure-vs-google-cloud-platform/](https://www.apptunix.com/blog/aws-vs-azure-vs-google-cloud-platform/)
+
+- 비용 비교
 
   | AWS | GCP | Azure | NCP
 -- | -- | -- | -- | --
