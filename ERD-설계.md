@@ -1982,3 +1982,264 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
 
 ---
 
+## 27. `itinerary_item_places` 테이블 정의
+
+### 테이블 설명
+
+`itinerary_item_places` 테이블은
+
+여행 일정 내에서 **“장소 방문을 하나의 이벤트”**로 표현하기 위한 테이블이다.
+
+하나의 일정 항목(`itinerary_items`)에 대해
+
+- 실제 방문 장소
+- 일정 내 이벤트 순서
+- 시작 시각
+- 체류 시간
+- 장소 관련 비용
+
+등 **일정 맥락에서의 장소 이벤트 정보**를 관리한다.
+
+> places 테이블이 장소의 정적 정보를 담당한다면,
+> 
+> 
+> `itinerary_item_places`는 일정에 배치된 **동적 이벤트 정보**를 담당한다.
+> 
+
+---
+
+### 컬럼 목록
+
+| 컬럼명 | 데이터 타입 | NULL 허용 | PK / FK | 설명 |
+| --- | --- | --- | --- | --- |
+| id | BIGINT | NOT NULL | PK | 일정용 장소 이벤트를 식별하는 기본 키 |
+| itinerary_item_id | BIGINT | NOT NULL | FK (itinerary_items.id) | 해당 장소 이벤트가 속한 일정 항목 |
+| place_id | BIGINT | NOT NULL | FK (places.place_id) | 실제 방문 장소 |
+| event_order | INT | NOT NULL |  | 일정 내 이벤트 순서 |
+| start_time | TIME | NOT NULL |  | 일정 내 해당 이벤트 시작 시각 |
+| duration_time | TIME | NOT NULL |  | **해당 장소 이벤트가 일정 내에서 할당받은 체류 시간** |
+| cost | DECIMAL(10,2) | NOT NULL |  | 해당 장소 방문과 관련된 비용 |
+
+---
+
+### PK / FK 관계 설명
+
+- `id`
+    - 일정 내 장소 이벤트를 식별하기 위한 단일 PK
+- `itinerary_item_id`
+    - 장소 이벤트는 반드시 하나의 일정 항목에 속하므로 **1:N 관계**
+- `place_id`
+    - 장소의 기본 정보는 `places` 테이블을 참조하여 재사용
+
+---
+
+### 컬럼 설계 이유
+
+- **itinerary_item_id (NOT NULL)**
+    
+    장소 이벤트는 일정 없이 존재할 수 없으므로 필수 값으로 설정하였다.
+    
+- **place_id (NOT NULL)**
+    
+    일정용 장소 이벤트는 실제 장소를 반드시 가져야 하므로 NULL을 허용하지 않았다.
+    
+- **event_order (NOT NULL)**
+    
+    동일한 일정 항목 내에서
+    
+    장소 이벤트와 이동 이벤트를 **하나의 타임라인으로 정렬**하기 위해 사용한다.
+    
+- **duration_time**
+    
+    장소 자체의 속성이 아닌,
+    
+    **일정 내에서 해당 이벤트에 할당된 체류 시간**을 표현하기 위한 컬럼이다.
+    
+    따라서 `places` 테이블이 아닌 일정 이벤트 테이블에 위치시켰다.
+    
+
+---
+
+### 기능적 역할
+
+- 일정 상세 화면에서 **장소 이벤트 타임라인 구성**
+- 장소별 체류 시간 기반 일정 현실성 검증
+- 일정 수정 시 특정 장소 이벤트 단위 편집
+- AI 일정 생성/조정 시 장소 이벤트 단위로 시간 재배치
+
+---
+
+### 설계 근거 요약
+
+- 장소 정보와 일정 이벤트 정보를 분리하여 **정규화 유지**
+- 일정 흐름을 “이벤트 단위”로 모델링하여 확장성 확보
+- 장소 방문 순서 및 체류 시간 변경에 유연하게 대응 가능
+
+---
+
+### 인덱스 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+| --- | --- | --- | --- |
+| PK_itinerary_item_places | id | PK | 일정용 장소 이벤트 식별 |
+| idx_item_places_item_id | itinerary_item_id | INDEX | 일정 항목별 장소 이벤트 조회 |
+| idx_item_places_item_order | (itinerary_item_id, event_order) | INDEX | 일정 내 이벤트 순서 정렬 |
+
+---
+
+## 28. `itinerary_item_transports` 테이블 정의
+
+### 테이블 설명
+
+`itinerary_item_transports` 테이블은
+
+여행 일정 내에서 **장소 간 이동을 하나의 이벤트로 표현**하기 위한 테이블이다.
+
+도보, 대중교통, 택시 등 이동 수단과
+
+이동 소요 시간을 일정 이벤트 단위로 관리하여,
+
+장소 이벤트와 **동일한 레벨에서 일정 흐름을 구성**할 수 있도록 설계되었다.
+
+---
+
+### 컬럼 목록
+
+| 컬럼명 | 데이터 타입 | NULL 허용 | PK / FK | 설명 |
+| --- | --- | --- | --- | --- |
+| id | BIGINT | NOT NULL | PK | 일정용 이동 이벤트 식별자 |
+| itinerary_item_id | BIGINT | NOT NULL | FK (itinerary_items.id) | 이동 이벤트가 속한 일정 항목 |
+| transport | VARCHAR(20) | NOT NULL |  | 이동 수단(도보, 버스, 택시 등) |
+| event_order | INT | NOT NULL |  | 일정 내 이벤트 순서 |
+| start_time | TIME | NOT NULL |  | 이동 이벤트 시작 시각 |
+| duration_time | TIME | NOT NULL |  | **해당 이동 이벤트가 일정 내에서 할당받은 소요 시간** |
+
+---
+
+### PK / FK 관계 설명
+
+- `id`
+    - 일정 내 이동 이벤트를 식별하기 위한 기본 키
+- `itinerary_item_id`
+    - 이동 이벤트는 일정 항목에 종속되므로 **1:N 관계**
+
+---
+
+### 컬럼 설계 이유
+
+- **itinerary_item_id (NOT NULL)**
+    
+    이동 이벤트는 일정 없이 존재할 수 없으므로 필수 값으로 설정하였다.
+    
+- **transport**
+    
+    이동 수단은 향후 확장 가능성을 고려하여 ENUM 대신 문자열 타입으로 설계하였다.
+    
+- **event_order**
+    
+    장소 이벤트와 이동 이벤트를 하나의 타임라인으로 표현하기 위한 공통 정렬 기준이다.
+    
+- **duration_time**
+    
+    이동 자체의 속성이 아닌,
+    
+    **일정 내에서 해당 이동 이벤트에 할당된 시간**을 의미한다.
+    
+
+---
+
+### 기능적 역할
+
+- 일정 상세 화면에서 **장소 → 이동 → 장소 흐름 표현**
+- 이동 시간 포함 일정 검증 및 시간 충돌 방지
+- AI 일정 생성/조정 시 이동 이벤트 단위 보정
+- 일정 공유 시 이동 정보 시각화
+
+---
+
+### 설계 근거 요약
+
+- 장소 이벤트와 이동 이벤트를 분리하여 **책임 명확화**
+- 일정 흐름을 이벤트 단위로 모델링하여 UI·AI·공유 기능에 공통 활용
+- 향후 지도 API, 경로 추천 API 연동에 유리한 구조
+
+---
+
+### 인덱스 목록
+
+| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
+| --- | --- | --- | --- |
+| PK_itinerary_item_transports | id | PK | 이동 이벤트 식별 |
+| idx_item_transports_item_id | itinerary_item_id | INDEX | 일정 항목별 이동 이벤트 조회 |
+| idx_item_transports_item_order | (itinerary_item_id, event_order) | INDEX | 일정 내 이벤트 순서 정렬 |
+
+## 29. `chat_message_reads` 테이블 정의
+
+### 테이블 설명
+
+`chat_message_reads` 테이블은
+
+채팅방 내 **각 메시지에 대해 사용자별 읽음 상태를 관리**하기 위한 테이블이다.
+
+하나의 메시지(`chat_messages`)에 대해 유저별 읽음 상태를 기록함으로서 메세지별 읽음처리를 지원한다.
+
+---
+
+### 컬럼 목록
+
+| 컬럼명 | 데이터 타입 | NULL 허용 | PK / FK | 설명 |
+| --- | --- | --- | --- | --- |
+| id | BIGINT | NOT NULL | PK | 메시지 읽음 레코드를 식별하는 기본 키 |
+| participants_id | BIGINT | NOT NULL | FK (chat_participants.participants_id) | 메시지를 읽은 채팅방 참여자 |
+| message_id | BIGINT | NOT NULL | FK (chat_messages.id) | 읽은 대상 메시지 |
+| read_at | DATETIME | NOT NULL |  | 메시지를 읽은 시각 |
+
+---
+
+### PK / FK 관계 설명
+
+- `id`
+    - 메시지 읽음 이벤트를 식별하기 위한 단일 PK
+- `participants_id`
+    - 채팅방 참여자 단위로 읽음 상태를 관리하기 위해 `chat_participants` 참조
+- `message_id`
+    - 읽음 대상이 되는 채팅 메시지
+
+---
+
+### 컬럼 설계 이유
+
+- **participants_id (NOT NULL)**
+    
+    단순 사용자(user)가 아니라
+    
+    **“어떤 채팅방의 어떤 참여자”** 기준으로 읽음 상태를 관리하기 위해
+    
+    `chat_participants`를 참조하도록 설계하였다.
+    
+- **message_id (NOT NULL)**
+    
+    읽음 처리는 메시지 단위로 이루어지므로 필수 값으로 설정하였다.
+    
+- **read_at**
+    
+    단순 읽음 여부(Boolean)가 아니라
+    
+    실제 읽은 시점을 기록하여
+    
+    추후 “언제 읽었는지” 표시나 분석 확장을 가능하게 한다.
+    
+
+---
+
+### 기능적 역할
+
+- 메시지별 **읽은 인원 수 계산 → 메시지별로 안읽음 숫자 표시**
+
+---
+
+### 설계 근거 요약
+
+- 메시지와 사용자 간 **N:M 관계**를 명확히 분리하여 관리
+- 읽음 상태를 독립 테이블로 분리함으로써 메시지 테이블 비대화 방지
+- 사용자별 읽음 처리, 메시지별 읽음 수 집계 모두 유연하게 대응 가능
