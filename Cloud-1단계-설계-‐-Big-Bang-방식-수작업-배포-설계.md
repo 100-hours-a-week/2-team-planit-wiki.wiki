@@ -43,7 +43,7 @@
 
 ## 🔻 수작업 배포 아키텍처 다이어그램
 
-<img width="2816" height="1536" alt="아키텍처 다이어그램 2-1" src="https://github.com/user-attachments/assets/734e5a74-b12c-4647-9efa-352e4497e473" />
+<img width="2816" height="1036" alt="아키텍처 다이어그램 2-1" src="https://github.com/user-attachments/assets/734e5a74-b12c-4647-9efa-352e4497e473" />
 
 
 ## 🔻 주요 기술 요소
