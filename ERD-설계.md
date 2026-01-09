@@ -2083,7 +2083,7 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
 | idx_item_transports_item_id | itinerary_item_id | INDEX | 일정 항목별 이동 이벤트 조회 |
 | idx_item_transports_item_order | (itinerary_item_id, event_order) | INDEX | 일정 내 이벤트 순서 정렬 |
 
-## 29. `chat_message_reads` 테이블 정의
+## 28. `chat_message_reads` 테이블 정의
 
 ### 테이블 설명
 
@@ -2153,3 +2153,15 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
 - 메시지와 사용자 간 **N:M 관계**를 명확히 분리하여 관리
 - 읽음 상태를 독립 테이블로 분리함으로써 메시지 테이블 비대화 방지
 - 사용자별 읽음 처리, 메시지별 읽음 수 집계 모두 유연하게 대응 가능
+
+---
+
+### chat_message_reads 인덱스 설계
+
+| 인덱스명 | 인덱스 컬럼 | 유형 | 설명 |
+|--------|------------|------|------|
+| pk_chat_message_reads | id | PK | 메시지 읽음 이력을 식별하기 위한 기본 키 |
+| idx_chat_message_reads_message | message_id | INDEX | 특정 메시지를 읽은 참여자 목록 조회 시 사용 |
+| idx_chat_message_reads_participant | participants_id | INDEX | 특정 참여자가 읽은 메시지 목록 조회 시 사용 |
+| uk_chat_message_reads_unique | (message_id, participants_id) | UNIQUE | 동일 참여자가 동일 메시지를 중복으로 읽음 처리하지 않도록 보장 |
+
