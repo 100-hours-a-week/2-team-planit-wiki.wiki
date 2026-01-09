@@ -10,54 +10,108 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 ---
 
-## 1. users 테이블 정의
+## 1. users 테이블
 
-### 테이블 설명
-`users` 테이블은 서비스에 가입한 사용자의 기본 정보를 저장하는 테이블이다.  
-모든 기능(여행 생성, 그룹 참여, 게시글 작성, 채팅, 알림)의 기준 주체가 되는 핵심 엔티티이다.
+## 테이블 설명
+
+`users` 테이블은 서비스 전반에서 사용되는 **사용자 계정의 기준 테이블**이다.  
+로그인을 위한 인증 정보(아이디, 비밀번호)와 서비스 내에서 노출되는 사용자 정보(닉네임),  
+그리고 탈퇴 여부 및 개인 설정 정보를 관리한다.
+
+게시글, 댓글, 그룹, 채팅, 알림 등 다수의 도메인 테이블이 참조하는 **루트 엔티티**로서  
+사용자 단위 기능과 데이터 무결성의 기준이 된다.
 
 ---
 
-### 컬럼 목록
+## 테이블 정의서
 
-| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
-|---|---|---|---|---|
+| 컬럼명 | 데이터 타입 | 제약조건 | PK/FK | 설명 |
+|------|------------|---------|------|------|
 | user_id | BIGINT | NOT NULL | PK | 사용자를 식별하는 기본 키 |
-| nickname | VARCHAR(20) | NOT NULL |  | 사용자에게 노출되는 닉네임 |
-| is_deleted | TINYINT(1) | NOT NULL |  | 탈퇴 여부 판단을 위한 상태 값 |
-| preferences | JSON | NULL |  | 사용자 개인 추천/설정 정보 |
+| login_id | VARCHAR(50) | NOT NULL |  | 로그인에 사용되는 사용자 아이디 |
+| password | VARCHAR(255) | NOT NULL |  | 암호화된 사용자 비밀번호 |
+| nickname | VARCHAR(20) | NOT NULL, UNIQUE |  | 서비스 내 노출되는 사용자 닉네임 |
+| is_deleted | TINYINT(1) | NOT NULL DEFAULT 0 |  | 탈퇴 여부 (Soft Delete 용도) |
+| preferences | JSON | NULL |  | 사용자 개인 설정 정보 (추천, 필터 등) |
 | created_at | DATETIME | NOT NULL |  | 사용자 계정 생성 시각 |
 | updated_at | DATETIME | NOT NULL |  | 사용자 정보 마지막 수정 시각 |
 
 ---
 
-### 관계 설계 이유
-- 사용자는 게시글, 댓글, 그룹 멤버, 채팅 메시지 등 다수의 엔티티와 관계를 맺으므로 단일 기준 테이블로 관리한다.
+## PK / FK 관계
+
+- **Primary Key**
+  - `user_id`
+
+- **Foreign Key**
+  - 없음  
+  → `users` 테이블은 다른 테이블을 참조하지 않는 최상위 기준 테이블이며,  
+    다수의 하위 테이블에서 참조되는 구조이다.
 
 ---
 
-### 제약 및 컬럼 설계 이유
-- `user_id`는 모든 사용자 관련 관계의 기준이 되므로 BIGINT PK로 설정한다.
-- `nickname`은 서비스 내에서 사용자를 식별하는 주요 수단이므로 NOT NULL로 설정한다.
-- `is_deleted` 컬럼을 통해 실제 데이터 삭제 대신 탈퇴 상태를 구분하는 Soft Delete 방식을 사용한다.
-- `preferences`는 사용자별 설정 구조가 유동적이므로 JSON 타입을 사용해 유연하게 관리한다.
+## 기능적 역할
+
+- 사용자 계정의 **인증 및 식별 기준**
+- 게시글, 댓글, 채팅, 그룹 참여 등 **모든 사용자 활동의 주체**
+- 탈퇴 처리 시에도 데이터 정합성을 유지하기 위한 **Soft Delete 기준 엔티티**
+- 사용자 개인화 기능(추천, 필터링 등)을 위한 설정 정보 보관
 
 ---
 
-### 기능적 역할
-- 로그인 및 인증 이후 사용자 식별 기준
-- 게시글/댓글/채팅/알림의 작성자 및 수신자 정보 제공
-- 마이페이지 및 개인화 기능의 기준 데이터
+## 컬럼 설계 근거
+
+### user_id (BIGINT)
+- 서비스 전반에서 사용자 참조가 빈번하게 발생하므로 BIGINT 사용
+- 자동 증가 PK로 설정하여 참조 관계 단순화
+
+### login_id (VARCHAR(50))
+- 로그인 인증 전용 식별자
+- 닉네임과 분리하여 닉네임 변경이 인증 로직에 영향을 주지 않도록 설계
+- 이메일/소셜 로그인 미사용을 전제로 한 단순한 구조
+
+### password (VARCHAR(255))
+- BCrypt 등 단방향 해시 알고리즘 적용을 고려한 충분한 길이
+- 평문 저장을 방지하고 보안 요구사항을 만족하기 위한 설계
+
+### nickname (UNIQUE)
+- 서비스 내 사용자 식별을 위한 공개 정보
+- UNIQUE 제약을 통해 사용자 간 혼동 방지
+- 로그인 ID와 분리하여 UX 유연성 확보
+
+### is_deleted (TINYINT)
+- 실제 DELETE 대신 Soft Delete 방식 채택
+- 탈퇴 후에도 게시글, 댓글, 채팅 기록의 참조 무결성 유지 목적
+- `0 = 활성`, `1 = 탈퇴` 상태 관리
+
+### preferences (JSON)
+- 사용자 개인 설정을 구조 변경 없이 저장하기 위한 JSON 타입
+- 추천 조건, 필터 설정 등 단순 Key-Value 형태의 데이터에 적합
+
+### created_at / updated_at (DATETIME)
+- 사용자 계정 생성 및 변경 이력 관리
+- 서비스 운영 및 데이터 추적을 위한 기본 감사(Audit) 컬럼
 
 ---
 
-### 인덱스 설계
+## 설계 요약 및 판단 근거
 
-| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
-|--------|------|------|----------|
-| PK_users | user_id | PK | 사용자 식별을 위한 기본 키 |
-| UK_users_nickname | nickname | UNIQUE | 닉네임 중복 방지 및 사용자 검색 성능 향상 |
-| idx_users_created_at | created_at | INDEX | 가입 시점 기준 정렬 및 관리용 조회 |
+- 인증 토큰, 권한 테이블을 제거한 현재 요구사항에 맞춰 **단일 users 테이블에 인증 정보 포함**
+- 불필요한 정규화 없이, 서비스 규모에 적합한 **단순하고 명확한 사용자 모델**
+- Soft Delete 전략을 통해 사용자 탈퇴 시에도 서비스 데이터 안정성 확보
+- 팀 내 신규 개발자가 보더라도 **“이 테이블이 사용자 기준이다”**라는 역할이 명확한 구조
+
+---
+
+### users 인덱스 설계
+
+| 인덱스명 | 인덱스 컬럼 | 유형 | 설명 |
+|--------|------------|------|------|
+| pk_users | user_id | PK | 사용자 정보를 식별하기 위한 기본 키 |
+| uk_users_login_id | login_id | UNIQUE | 로그인 시 사용되는 사용자 ID 중복 방지 |
+| uk_users_nickname | nickname | UNIQUE | 서비스 내 노출 닉네임 중복 방지 |
+| idx_users_is_deleted | is_deleted | INDEX | 탈퇴하지 않은 사용자 필터링 조회에 사용 |
+| idx_users_created_at | created_at | INDEX | 가입일 기준 사용자 정렬 및 조회에 사용 |
 
 ---
 
@@ -73,7 +127,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 
 | 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
 |---|---|---|---|---|
-| id | INT | NOT NULL | PK | 그룹을 식별하는 기본 키 |
+| group_id | INT | NOT NULL | PK | 그룹을 식별하는 기본 키 |
 | user_id | INT | NOT NULL | FK(users.user_id) | 그룹장 사용자 ID |
 | invite_code | VARCHAR(20) | NOT NULL |  | 그룹 초대 코드 |
 
@@ -86,7 +140,7 @@ ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 ---
 
 ### 제약 및 컬럼 설계 이유
-- `id`는 그룹의 식별 기준이 되므로 PK로 설정한다.
+- `group_id`는 그룹의 식별 기준이 되므로 PK로 설정한다.
 - `user_id`는 그룹장 권한 판단 및 여행 생성 권한 체크에 사용되므로 NOT NULL FK로 설정한다.
 - `invite_code`는 그룹 참여 시 사용되는 값으로, 그룹 생성 시 반드시 존재해야 하므로 NOT NULL로 설정한다.
 - 초대 코드는 문자열 비교가 빈번하므로 고정 길이가 아닌 VARCHAR 타입을 사용한다.
@@ -262,9 +316,9 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 | 컬럼명 | 데이터 타입 | 제약조건 | PK/FK | 설명 |
 |------|-----------|--------|------|------|
 | id | BIGINT | NOT NULL | PK | 일정 항목을 식별하기 위한 기본 키 |
-| travel_id | BIGINT | NOT NULL | FK → trips.id | 해당 일정이 속한 여행 |
+| travel_id | BIGINT | NOT NULL | FK | 해당 일정이 속한 여행 |
 | day_index | INT | NOT NULL |  | 여행 내 몇 번째 날(N일차)인지 나타내는 값 |
-| place_item_id | BIGINT | NULL | FK (논리적) | 해당 일정에 연결된 장소 항목 |
+| place_item_id | BIGINT | NULL | FK | 해당 일정에 연결된 장소 항목 |
 
 ---
 
@@ -398,122 +452,91 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 
 ---
 
-## 7. posts 테이블 정의
+## 7. posts 테이블 정의서
 
 ### 테이블 개요
-
-`posts` 테이블은 커뮤니티 게시글 정보를 저장하는 핵심 테이블이다.  
-자유 게시판, 일정 공유, 장소 추천 게시글을 하나의 테이블에서 관리하며,  
-`board_type` 컬럼을 통해 게시글 유형을 구분한다.
-
-게시글은 반드시 작성자(`users`)에 소속되며,  
-댓글, 좋아요, 첨부 데이터 등 다른 게시글 관련 테이블의 기준이 된다.
+- **테이블명**: `posts`
+- **설명**:  
+  커뮤니티 내 게시글 정보를 저장하는 테이블이다.  
+  자유 게시판, 일정 공유, 장소 추천 등 서로 다른 성격의 게시글을 `board_type` 컬럼으로 구분하여 하나의 테이블에서 관리한다.  
+  게시글 작성자 정보는 `users` 테이블을 참조하며, 좋아요 수, 댓글 수, 조회수 등 게시글 상태성 정보도 함께 관리한다.
 
 ---
 
 ### 컬럼 정의
 
-| 컬럼명 | 데이터 타입 | NOT NULL | PK / FK | 설명 |
-|------|-----------|----------|--------|------|
-| post_id | BIGINT | Y | PK | 게시글을 식별하는 기본 키 |
-| user_id | BIGINT | Y | FK → users.user_id | 게시글 작성자 사용자 ID |
-| board_type | ENUM('FREE', 'PLAN_SHARE', 'PLACE_RECOMMEND') | Y |  | 게시글 유형 구분 값 |
-| title | VARCHAR(100) | Y |  | 게시글 제목 |
-| content | TEXT | Y |  | 게시글 본문 내용 |
-| author | VARCHAR(50) | Y |  | 게시글 작성자 표시용 이름 |
-| created_at | DATETIME | Y |  | 게시글 생성 시각 |
-| updated_at | DATETIME | Y |  | 게시글 마지막 수정 시각 |
-| deleted_at | DATETIME | N |  | 게시글 소프트 삭제 시각 |
+| 컬럼명 | 데이터 타입 | NULL 여부 | 제약 조건 | PK/FK | 설명 |
+|------|-----------|----------|----------|------|------|
+| post_id | BIGINT | NOT NULL |  | PK | 게시글을 식별하는 기본 키 |
+| user_id | INT | NOT NULL |  | FK (users.user_id) | 게시글 작성자 ID |
+| board_type | ENUM('FREE','PLAN_SHARE','PLACE_RECOMMEND') | NOT NULL | DEFAULT 'FREE' |  | 게시판 유형 구분 |
+| title | VARCHAR(100) | NOT NULL |  |  | 게시글 제목 |
+| content | TEXT | NOT NULL |  |  | 게시글 본문 내용 |
+| author | VARCHAR(50) | NOT NULL |  |  | 작성자 표시용 이름 (닉네임 스냅샷) |
+| created_at | DATETIME | NOT NULL |  |  | 게시글 생성 시각 |
+| updated_at | DATETIME | NOT NULL |  |  | 게시글 마지막 수정 시각 |
+| deleted_at | DATETIME | NULL |  |  | 게시글 소프트 삭제 시각 |
+| likes | BIGINT | NULL |  |  | 좋아요 수 |
+| comments | BIGINT | NULL |  |  | 댓글 수 |
+| views | BIGINT | NULL |  |  | 조회 수 |
 
 ---
 
 ### PK / FK 관계
-
 - **PK**
   - `post_id`
-
 - **FK**
   - `user_id` → `users.user_id`
-    - 게시글은 반드시 한 명의 사용자에 의해 작성됨
-
----
-
-### 컬럼 타입 선택 이유
-
-- `BIGINT (post_id, user_id)`
-  - 게시글 및 사용자 데이터 증가를 고려하여 충분한 범위 확보
-
-- `ENUM(board_type)`
-  - 게시판 유형이 명확히 고정되어 있으며
-  - 잘못된 문자열 입력을 방지하기 위해 ENUM 사용
-
-- `VARCHAR(100) (title)`
-  - 게시글 제목은 길이 제한이 명확하고 검색 대상이 될 수 있음
-
-- `TEXT (content)`
-  - 게시글 본문은 길이 제한이 없으므로 TEXT 타입 사용
-
-- `DATETIME`
-  - 생성 / 수정 / 삭제 시점을 명확히 기록하기 위함
-
-- `deleted_at`
-  - 물리 삭제 대신 **소프트 삭제**를 적용하여
-    - 데이터 복구
-    - 관리자 감사
-    - 통계 분석 가능하도록 설계
+    - 게시글은 반드시 하나의 사용자에 의해 작성됨
 
 ---
 
 ### 기능적 역할
+- 게시글 목록 조회 (최신순, 인기순 등)
+- 게시글 상세 조회
+- 게시글 작성 / 수정 / 삭제
+- 게시판 유형별 게시글 분기 처리 (자유 / 일정 공유 / 장소 추천)
+- 좋아요 수, 댓글 수, 조회 수 기반 정렬 및 랭킹 처리
 
-- 커뮤니티 게시글의 **기본 엔티티**
-- 게시글 목록 조회 / 상세 조회 / 작성 / 수정 / 삭제의 기준 테이블
-- 게시글 유형(`board_type`)에 따라
-  - 자유 게시판
-  - 일정 공유
-  - 장소 추천 게시글을 하나의 구조로 관리
+---
+
+### 데이터 타입 선택 근거
+- `post_id (BIGINT)`  
+  → 게시글 수 증가에 대비하여 충분한 범위 확보
+- `content (TEXT)`  
+  → 게시글 본문은 길이 제한이 명확하지 않으므로 가변 길이 타입 사용
+- `board_type (ENUM)`  
+  → 게시판 유형이 제한적이며, 코드 가독성과 무결성 확보를 위해 ENUM 사용
+- `likes / comments / views (BIGINT)`  
+  → 집계 데이터는 증가 가능성이 높아 정수 범위가 넉넉한 타입 사용
+- `deleted_at (DATETIME)`  
+  → 물리 삭제 대신 소프트 삭제 방식으로 데이터 복구 및 이력 추적 가능
 
 ---
 
 ### 설계 근거 및 향후 확장성
-
-- 게시판 유형을 테이블 분리하지 않고 `board_type`으로 관리한 이유는  
-  **게시글 공통 구조가 동일**하고,
-  목록 조회 / 상세 조회 / 정렬 / 검색 로직을 단순화하기 위함이다.
-
-- `deleted_at`을 통한 소프트 삭제 구조는
-  - 실수 삭제 복구
-  - 신고/관리자 기능
-  - 게시글 통계 집계에 유리하다.
-
-- 현재는 게시글 유형별 추가 정보가 없지만,
-  향후 필요 시
-  - `plan_share_posts`
-  - `place_recommend_posts`
-  와 같은 **서브 테이블을 추가하는 방식으로 확장 가능**한 구조이다.
-
-- 댓글(`comments`), 좋아요(`post_likes`) 등은
-  `post_id`를 기준으로 연결되며,
-  게시글 중심의 도메인 모델을 유지한다.
+- 게시판 유형을 테이블 분리하지 않고 `board_type`으로 관리하여:
+  - 공통 로직(조회, 정렬, 페이징) 단순화
+  - 게시판 추가 시 컬럼 확장 또는 ENUM 확장만으로 대응 가능
+- `author` 컬럼에 닉네임 스냅샷을 저장하여:
+  - 사용자가 닉네임을 변경하더라도 기존 게시글 표시 이름 유지
+- 좋아요 / 댓글 / 조회 수를 실시간 계산하지 않고 컬럼으로 관리하여:
+  - 목록 조회 성능 최적화
+- `deleted_at` 기반 소프트 삭제로:
+  - 관리자 복구, 이력 관리, 통계 분석에 유리한 구조 유지
 
 ---
 
-### 한 줄 요약
+### posts 테이블 인덱스 설계
 
-> `posts` 테이블은 모든 커뮤니티 게시글을 통합 관리하는 중심 테이블로,  
-> 게시글 유형은 컬럼으로 구분하고, 사용자·댓글·좋아요 등 모든 게시글 기능의 기준이 된다.
-
----
-
-### 인덱스 목록
-
-| 인덱스명 | 컬럼 | 유형 | 설계 이유 |
-|--------|------|------|----------|
-| PK_posts | post_id | PK | 게시글을 식별하는 기본 키 |
-| idx_posts_user_id | user_id | INDEX | 사용자 작성 게시글 조회 |
-| idx_posts_board_type_created | (board_type, created_at) | INDEX | 게시판 유형별 최신 게시글 조회 |
+| 인덱스명 | 컬럼 | 인덱스 유형 | 설계 이유 |
+|---------|------|------------|----------|
+| PK_posts | post_id | PRIMARY KEY | 게시글 고유 식별자 |
+| idx_posts_user_id | user_id | INDEX | 특정 사용자가 작성한 게시글 목록 조회 |
+| idx_posts_board_created | board_type, created_at | INDEX | 게시판 유형별 최신 게시글 목록 조회 |
+| idx_posts_board_popular | board_type, likes, comments, views | INDEX | 게시판 유형별 인기 게시글 정렬 |
+| idx_posts_created_at | created_at | INDEX | 전체 게시글 최신순 정렬 |
 | idx_posts_deleted_at | deleted_at | INDEX | 삭제되지 않은 게시글 필터링 |
-
 
 ---
 
@@ -671,172 +694,7 @@ AI 일정 생성 및 추천 로직에 필요한 모든 입력 정보를 저장�
 
 ---
 
-## 10. auth_tokens 테이블 정의
-
-### 테이블 설명
-`auth_tokens` 테이블은 **사용자 인증을 위한 Refresh Token 정보를 관리**하는 테이블이다.  
-JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,  
-**Refresh Token만 DB에 저장하여 재발급 및 강제 만료(로그아웃) 처리를 담당**한다.
-
-하나의 사용자는 여러 개의 Refresh Token을 가질 수 있으며  
-(예: 다중 디바이스 로그인), 각 토큰은 개별적으로 만료 및 폐기될 수 있다.
-
----
-
-### 컬럼 정의
-
-| 컬럼명 | 데이터 타입 | NULL | PK/FK | 설명 |
-|------|-----------|------|------|------|
-| token_id | BIGINT | NOT NULL | PK | 인증 토큰을 식별하기 위한 기본 키 |
-| refresh_token | VARCHAR(255) | NOT NULL |  | 재발급에 사용되는 JWT Refresh Token 값 |
-| expires_at | DATETIME | NOT NULL |  | Refresh Token 만료 시각 |
-| is_revoked | BOOLEAN | NOT NULL |  | 토큰 폐기 여부 (로그아웃, 강제 만료 등) |
-| created_at | DATETIME | NOT NULL |  | 토큰 발급 시각 |
-| user_id | BIGINT | NOT NULL | FK | 토큰을 발급받은 사용자 ID |
-
----
-
-### 관계 (FK)
-- `auth_tokens.user_id` → `users.user_id`
-  - 한 사용자는 여러 개의 인증 토큰을 가질 수 있음 (1:N)
-
----
-
-### 데이터 타입 선택 근거
-- **BIGINT (token_id, user_id)**  
-  → 사용자 및 토큰 데이터 증가를 고려한 PK/FK 타입 통일
-- **VARCHAR(255) (refresh_token)**  
-  → JWT 문자열 길이를 충분히 수용하기 위한 가변 문자열
-- **DATETIME (expires_at, created_at)**  
-  → 토큰 만료 및 발급 시각을 명확히 관리하기 위함
-- **BOOLEAN (is_revoked)**  
-  → 토큰 상태를 즉시 판단하기 위한 플래그 값
-
----
-
-### 설계 근거
-- Refresh Token을 별도 테이블로 분리하여 **보안 및 세션 제어 책임을 명확히 분리**
-- Access Token은 서버 저장 없이 사용하여 **DB 부하 최소화**
-- `is_revoked` 컬럼을 통해
-  - 로그아웃
-  - 비밀번호 변경
-  - 관리자 강제 로그아웃  
-  등의 시나리오를 안전하게 처리 가능
-- 사용자-토큰 관계를 1:N으로 설계하여 **다중 디바이스 로그인 구조를 자연스럽게 지원**
-
----
-
-### 향후 확장성
-- 동일 구조로 Access Token 이력 관리 테이블 추가 가능
-- 디바이스 정보(User-Agent, IP 등)를 컬럼으로 확장 가능
-- 보안 감사 목적의 토큰 사용 이력 테이블 분리 가능
-
----
-
-### auth_tokens 테이블 인덱스 설계
-
-| 인덱스명 | 컬럼 | 유형 | 설명 |
-|--------|------|------|------|
-| PK_auth_tokens | token_id | PRIMARY KEY | 인증 토큰 레코드를 식별하기 위한 기본 키 |
-| IDX_auth_tokens_user_id | user_id | INDEX | 특정 사용자의 인증 토큰 목록 조회 및 토큰 무효화 처리 성능 향상 |
-| UQ_auth_tokens_refresh_token | refresh_token | UNIQUE | Refresh Token 중복 발급 방지 및 토큰 검증 시 단건 조회 성능 보장 |
-| IDX_auth_tokens_expires_at | expires_at | INDEX | 만료된 Refresh Token 정리 및 만료 여부 판단 쿼리 최적화 |
-| IDX_auth_tokens_user_revoked | user_id, is_revoked | COMPOSITE INDEX | 사용자별 로그아웃/강제 만료된 토큰 조회 성능 향상 |
-
----
-
-## 11. auth_credentials 테이블 정의
-
-### 테이블 설명
-`auth_credentials` 테이블은 **사용자의 인증 정보(로그인 정보)**를 저장하는 테이블이다.  
-사용자 기본 정보(`users`)와 인증 정보를 분리하여 관리함으로써,  
-비밀번호 변경·인증 정책 변경 시 사용자 도메인에 영향을 최소화하도록 설계되었다.
-
-하나의 사용자는 하나의 인증 정보만을 가지며,  
-현재 v3 기준에서는 **LOCAL 로그인 방식만 지원**한다.
-
----
-
-### 컬럼 정의
-
-| 컬럼명 | 데이터 타입 | 제약 조건 | PK / FK | 설명 |
-|------|-----------|----------|--------|------|
-| credential_id | BIGINT | NOT NULL | PK | 인증 정보 식별자 |
-| user_id | BIGINT | NOT NULL | FK | 인증 정보를 소유한 사용자 ID |
-| username | VARCHAR(30) | NOT NULL, UNIQUE |  | 로그인에 사용되는 사용자 아이디 |
-| password_hash | VARCHAR(255) | NOT NULL |  | 암호화된 비밀번호 해시 값 |
-| provider_type | ENUM('LOCAL') | NOT NULL |  | 인증 제공자 유형 |
-| created_at | DATETIME | NOT NULL |  | 인증 정보 최초 생성 시각 |
-| updated_at | DATETIME | NOT NULL |  | 인증 정보 수정 시각 |
-
----
-
-### 키(Key) 정의
-
-- **PK**
-  - `credential_id`
-
-- **FK**
-  - `user_id` → `users.user_id`
-
----
-
-### 기능적 역할
-
-- 사용자 로그인 시 **인증 검증의 기준 데이터**로 사용
-- 비밀번호 변경, 로그인 정책 관리 등 **보안 관련 책임을 전담**
-- 사용자 정보(`users`)와 인증 정보의 **역할 분리(SRP)** 구현
-
----
-
-### 데이터 타입 선택 근거
-
-- `password_hash (VARCHAR(255))`
-  - bcrypt, argon2 등 해시 알고리즘 결과 문자열 길이를 충분히 수용하기 위해 255 사용
-  - **보안상 평문 비밀번호 저장 금지**
-
-- `username (VARCHAR(30))`
-  - 로그인 ID 용도로 충분한 길이
-  - UNIQUE 제약을 통해 중복 로그인 방지
-
-- `provider_type (ENUM)`
-  - v3 기준에서는 `LOCAL`만 사용
-  - 인증 방식 구분을 위한 최소한의 도메인 표현
-
-- `DATETIME`
-  - 인증 정보 생성/수정 이력 추적 목적
-  - 감사(Audit) 및 보안 로그 연계에 활용 가능
-
----
-
-### 설계 근거 및 향후 확장성
-
-- **사용자(users)와 인증(auth_credentials) 분리**
-  - 인증 정책 변경, 보안 강화 시 사용자 도메인에 영향 최소화
-  - 비밀번호 변경은 `auth_credentials`만 수정
-
-- **1:1 관계 유지**
-  - v3 기준에서는 사용자당 단일 인증 정보만 허용
-  - 불필요한 조인 및 복잡도 제거
-
-- **확장 여지**
-  - 향후 소셜 로그인 도입 시 `provider_type` ENUM 확장 가능
-  - OAuth 인증 정보 저장용 테이블 추가 시에도 구조 변경 최소화 가능
-
----
-
-### auth_credentials 테이블 인덱스 설계
-
-| 인덱스명 | 컬럼 | 유형 | 설명 |
-|--------|------|------|------|
-| PK_auth_credentials | credential_id | PRIMARY KEY | 인증 정보 레코드를 식별하기 위한 기본 키 |
-| UQ_auth_credentials_username | username | UNIQUE | 로그인 시 사용하는 사용자 아이디의 중복 방지 및 단건 조회 성능 보장 |
-| IDX_auth_credentials_user_id | user_id | INDEX | 사용자 기준 인증 정보 조회 및 회원 탈퇴/비활성화 처리 성능 향상 |
-| IDX_auth_credentials_provider | provider_type | INDEX | 인증 제공자 유형(LOCAL) 기준 조회 시 성능 최적화 |
-
----
-
-## 12. posted_plans 테이블 정의
+## 10. posted_plans 테이블 정의
 
 ### 테이블 설명
 `posted_plans` 테이블은 **게시물(posts)** 과 **여행(trips)** 을 연결하는 매핑 테이블이다.  
@@ -922,7 +780,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 13. posted_places 테이블 정의
+## 11. posted_places 테이블 정의
 
 ### 테이블 설명
 `posted_places` 테이블은 **장소 추천 게시물에 포함된 장소 정보**를 저장하는 테이블이다.  
@@ -988,7 +846,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 14. notifications 테이블 정의
+## 12. notifications 테이블 정의
 
 ### 테이블 설명
 `notifications` 테이블은 사용자에게 발생한 알림 정보를 저장하는 테이블이다.  
@@ -1078,7 +936,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 15. keyword_subscriptions 테이블 정의
+## 13. keyword_subscriptions 테이블 정의
 
 ### 테이블 설명
 `keyword_subscriptions` 테이블은  
@@ -1171,7 +1029,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 16. Images 테이블 정의
+## 14. Images 테이블 정의
 
 ### 테이블 개요
 **images** 테이블은 서비스 전반에서 사용되는 모든 이미지를 통합 관리하는 기본 테이블이다.  
@@ -1249,7 +1107,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 17. posted_images 테이블 정의
+## 15. posted_images 테이블 정의
 
 ### 테이블 설명
 `posted_images` 테이블은 **게시물(Post)과 이미지(Image) 간의 관계를 관리하는 매핑 테이블**이다.  
@@ -1303,7 +1161,6 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 ### 설계 근거 및 향후 확장성
 - 게시물과 이미지를 **1:N 구조로 분리**하여 중복 저장을 방지하고 데이터 정합성을 유지함
 - 이미지 자체 정보(`images`)와 게시물 내 사용 정보(`posted_images`)를 분리하여 **역할 책임을 명확히 구분**
-- 대표 이미지 정책이나 이미지 유형이 추가되더라도 컬럼 확장 없이 대응 가능
 
 ---
 
@@ -1319,7 +1176,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 18. user_images 테이블 정의
+## 16. user_images 테이블 정의
 
 ### 테이블 설명
 `user_images` 테이블은 **사용자(User)와 이미지(Image) 간의 관계를 매핑하는 테이블**이다.  
@@ -1392,7 +1249,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 19. chat_images 테이블 정의
+## 17. chat_images 테이블 정의
 
 ### 테이블 설명
 채팅 메시지에 첨부된 이미지 정보를 관리하는 테이블이다.  
@@ -1457,72 +1314,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 20. batch_job_logs 테이블 정의
-
-### 테이블 설명
-`batch_job_logs` 테이블은 시스템에서 실행되는 **배치 작업의 실행 이력**을 기록하기 위한 테이블이다.  
-이미지 정리, 상태 변경, 데이터 정합성 보정 등 **주기적·비동기적으로 실행되는 작업의 결과를 추적**하는 용도로 사용된다.
-
-각 레코드는 하나의 배치 작업 실행 단위를 의미하며,  
-작업명(`job_name`), 실행 시각(`executed_at`), 실행 결과 상태(`status`)를 통해  
-운영 및 장애 분석 시 참고할 수 있는 로그 역할을 한다.
-
----
-
-### 컬럼 목록
-
-| 컬럼명 | 데이터 타입 | 제약조건 | PK/FK | 설명 |
-|------|-----------|---------|------|------|
-| batch_job_log_id | BIGINT | NOT NULL, AUTO_INCREMENT | PK | 배치 실행 로그를 식별하기 위한 기본 키 |
-| job_name | VARCHAR(50) | NOT NULL | - | 실행된 배치 작업의 식별자 (예: image_cleanup_job) |
-| executed_at | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | - | 배치 작업이 실행된 시각 |
-| status | VARCHAR(20) | NOT NULL | - | 배치 실행 결과 상태 (SUCCESS / PARTIAL / FAIL) |
-
----
-
-### 키(Key) 구조
-
-- **PK**
-  - `batch_job_log_id`
-
-- **FK**
-  - 없음  
-  → 배치 실행 로그는 **독립적인 시스템 로그 성격**을 가지므로 다른 도메인 테이블을 직접 참조하지 않는다.
-
----
-
-### 기능적 역할
-
-- 배치 작업 실행 여부 및 결과 추적
-- 이미지 정리, 상태 변경, 자동 처리 로직의 실행 이력 관리
-- 운영 중 장애 발생 시 원인 분석을 위한 로그 데이터 제공
-- 관리자 또는 개발자가 배치 작업의 성공/실패 여부를 확인하는 기준 데이터
-
----
-
-### 설계 근거 및 향후 확장성
-
-- 배치 로그는 **비즈니스 도메인과 직접 결합되지 않는 성격**이므로 별도 테이블로 분리하였다.
-- `job_name`을 문자열로 관리하여, 배치 작업 종류가 추가되더라도 테이블 구조 변경 없이 대응 가능하다.
-- `status` 컬럼을 코드성 문자열(VARCHAR)로 두어,  
-  현재는 `SUCCESS / PARTIAL / FAIL`만 사용하지만 추후 상태 코드가 추가되어도 확장 가능하다.
-- 실행 시각(`executed_at`)을 기준으로 배치 실행 히스토리를 시간 순으로 추적할 수 있어  
-  운영 로그 및 모니터링 용도로 활용하기 적합하다.
-
----
-
-### batch_job_logs 테이블 인덱스 설계
-
-| 인덱스명 | 인덱스 컬럼 | 유형 | 설명 |
-|---------|------------|------|------|
-| PK_batch_job_logs | (batch_job_log_id) | PK | 배치 실행 이력을 고유하게 식별하는 기본 키 |
-| IDX_batch_job_logs_job_name | (job_name) | INDEX | 특정 배치 작업(job_name)의 실행 이력 목록을 빠르게 조회하기 위해 사용 |
-| IDX_batch_job_logs_executed_at | (executed_at) | INDEX | 배치 실행 시간 기준 정렬 및 기간별 이력 조회 성능 향상을 위해 사용 |
-| IDX_batch_job_logs_status | (status) | INDEX | SUCCESS / PARTIAL / FAIL 상태별 배치 실행 결과 필터링 조회를 위해 사용 |
-
----
-
-## 21. chat_rooms 테이블
+## 18. chat_rooms 테이블
 
 ### 테이블 설명
 `chat_rooms` 테이블은 여행 그룹 단위로 생성되는 **채팅방 정보를 관리**하는 테이블이다.  
@@ -1593,7 +1385,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 22. chat_participants 테이블 정의
+## 19. chat_participants 테이블 정의
 
 ### 테이블 설명
 `chat_participants` 테이블은 **채팅방(chat_rooms)에 참여하고 있는 사용자(그룹원) 목록을 관리**하기 위한 테이블이다.  
@@ -1664,34 +1456,31 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 23. chat_messages 테이블 정의
+## 20. chat_messages 테이블
 
 ### 테이블 설명
-`chat_messages` 테이블은 채팅방 내에서 주고받은 **개별 채팅 메시지 단위**를 저장하는 테이블이다.  
-각 메시지는 특정 채팅방(`chat_rooms`)과 채팅방 참여자(`chat_participants`)에 소속되며,  
-텍스트 메시지와 이미지 포함 여부, 전송 시각, 읽음 수 등의 정보를 관리한다.
+`chat_messages` 테이블은 채팅방 내에서 오고 가는 **개별 채팅 메시지 단위**를 저장하는 테이블이다.  
+각 메시지는 하나의 채팅방(`chat_rooms`)에 속하며, 메시지를 보낸 **채팅 참여자(`chat_participants`)**와 연결된다.  
+텍스트 기반 메시지를 기본으로 하되, 이미지 포함 여부를 함께 관리하여 UI 및 메시지 렌더링 로직에서 활용한다.
 
 ---
 
-### 컬럼 목록
+### 컬럼 정의
 
-| 컬럼명 | 타입 | NOT NULL | PK | FK | 설명 |
-|------|------|----------|----|----|------|
-| id | BIGINT | YES | PK |  | 채팅 메시지를 식별하기 위한 기본 키 |
-| room_id | BIGINT | YES |  | FK | 메시지가 속한 채팅방 ID |
-| participants_id | BIGINT | YES |  | FK | 메시지를 보낸 채팅방 참여자 ID |
-| content | TEXT | YES |  |  | 채팅 메시지 본문 |
-| created_at | DATETIME | YES |  |  | 메시지가 전송된 시각 |
-| has_image | TINYINT(1) | YES |  |  | 이미지 포함 여부 (0: 없음, 1: 있음) |
-| reads_number | INT | NO |  |  | 메시지를 읽은 사용자 수 |
+| 컬럼명 | 타입 | 제약조건 | PK/FK | 설명 |
+|------|------|---------|------|------|
+| message_id | BIGINT | NOT NULL | PK | 채팅 메시지를 식별하는 기본 키 |
+| room_id | BIGINT | NOT NULL | FK(chat_rooms.room_id) | 메시지가 속한 채팅방 ID |
+| participants_id | BIGINT | NOT NULL | FK(chat_participants.id) | 메시지를 전송한 채팅방 참여자 ID |
+| content | TEXT | NOT NULL |  | 채팅 메시지 본문 내용 |
+| created_at | DATETIME | NOT NULL |  | 메시지 전송 시각 |
+| has_image | TINYINT(1) | NOT NULL |  | 이미지 포함 여부 (0: 없음, 1: 있음) |
 
 ---
 
-### PK / FK 관계
-
+### 키 관계 정리
 - **PK**
-  - `id`
-
+  - `message_id`
 - **FK**
   - `room_id` → `chat_rooms.room_id`
   - `participants_id` → `chat_participants.id`
@@ -1699,39 +1488,28 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 ---
 
 ### 기능적 역할
-
-- 채팅방 내 **모든 메시지 이력 관리**
-- 메시지 작성자(참여자)와 채팅방 간 관계 연결
-- 텍스트 메시지 및 이미지 포함 메시지 구분
-- 메시지 읽음 수 집계 기반 UI 처리 (읽음 표시 등)
-- 채팅 시간 순 정렬을 위한 기준 데이터 제공
+- 채팅방 내 실시간/비실시간 메시지 기록 저장
+- 메시지 조회 시 시간순 정렬 기준 데이터 제공
+- 메시지 작성자 식별 (`participants_id` 기반)
+- 이미지 포함 메시지 여부 판단 (`has_image`)
 
 ---
 
 ### 데이터 타입 선택 근거
-
-- `BIGINT`
-  - 채팅 메시지는 데이터 증가 속도가 빠르므로 충분한 범위 확보
-- `TEXT`
-  - 메시지 길이에 제한을 두지 않고 자유로운 텍스트 입력 허용
-- `DATETIME`
-  - 메시지 전송 시각 기록 및 정렬, 시간 기준 조회에 활용
-- `TINYINT(1)`
-  - Boolean 성격의 이미지 포함 여부 표현에 적합
-- `INT`
-  - 읽음 수 카운트 용도로 충분한 범위
+- **BIGINT (message_id, room_id, participants_id)**  
+  → 메시지 누적량 증가 및 채팅방 확장을 고려해 충분한 범위 확보
+- **TEXT (content)**  
+  → 메시지 길이 제한 없이 자유로운 텍스트 입력 지원
+- **TINYINT(1) (has_image)**  
+  → Boolean 성격의 값으로 저장 공간 최소화 및 빠른 조건 분기 처리
+- **DATETIME (created_at)**  
+  → 메시지 정렬 및 타임라인 구성에 필수적인 시간 정보 저장
 
 ---
 
-### 설계 근거 및 향후 확장성
-
-- 메시지를 `chat_participants` 기준으로 연결하여  
-  **사용자 → 채팅방 → 메시지** 구조를 명확히 분리
-- 이미지 자체 정보는 별도 테이블(`chat_images`, `images`)에서 관리하여  
-  메시지 테이블은 **경량화**
-- `has_image` 컬럼을 통해 메시지 렌더링 시 추가 조인 여부를 빠르게 판단 가능
-- 읽음 처리 로직을 단순화하기 위해 `reads_number` 컬럼 사용  
-  (상세 읽음 정보가 필요할 경우 별도 테이블로 확장 가능)
+### 설계 근거 및 확장성
+- 메시지를 **사용자(users)**가 아닌 **채팅 참여자(chat_participants)** 기준으로 연결하여  
+  → 채팅방 탈퇴, 재참여, 역할 변경 등 상태 변화에도 메시지 무결성 유지
 
 ---
 
@@ -1747,7 +1525,7 @@ JWT 기반 인증 구조에서 Access Token은 서버에 저장하지 않고,
 
 ---
 
-## 24. ai_chat_messages 테이블 정의
+## 21. ai_chat_messages 테이블 정의
 
 ### 테이블 설명
 `ai_chat_messages` 테이블은 채팅방 내에서 **AI 챗봇이 생성한 메시지**를 저장하는 테이블이다.  
@@ -1821,7 +1599,7 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
 
 ---
 
-## 25. post_ranking_snapshots 테이블 정의
+## 22. post_ranking_snapshots 테이블 정의
 
 ### 테이블 설명
 `post_ranking_snapshots` 테이블은 **특정 시점(일간/주간 등)에 계산된 게시물 랭킹 결과를 스냅샷 형태로 저장**하기 위한 테이블이다.  
@@ -1892,7 +1670,7 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
 
 ---
 
-## 26. `itinerary_item_places` 테이블 정의
+## 23. `itinerary_item_places` 테이블 정의
 
 ### 테이블 설명
 
@@ -1997,7 +1775,7 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
 
 ---
 
-## 27. `itinerary_item_transports` 테이블 정의
+## 24. `itinerary_item_transports` 테이블 정의
 
 ### 테이블 설명
 
@@ -2017,8 +1795,8 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
 
 | 컬럼명 | 데이터 타입 | NULL 허용 | PK / FK | 설명 |
 | --- | --- | --- | --- | --- |
-| id | BIGINT | NOT NULL | PK | 일정용 이동 이벤트 식별자 |
-| itinerary_item_id | BIGINT | NOT NULL | FK (itinerary_items.id) | 이동 이벤트가 속한 일정 항목 |
+| transport_id | BIGINT | NOT NULL | PK | 일정용 이동 이벤트 식별자 |
+| itinerary_item_id | BIGINT | NOT NULL | FK | 이동 이벤트가 속한 일정 항목 |
 | transport | VARCHAR(20) | NOT NULL |  | 이동 수단(도보, 버스, 택시 등) |
 | event_order | INT | NOT NULL |  | 일정 내 이벤트 순서 |
 | start_time | TIME | NOT NULL |  | 이동 이벤트 시작 시각 |
@@ -2028,7 +1806,7 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
 
 ### PK / FK 관계 설명
 
-- `id`
+- `transport_id`
     - 일정 내 이동 이벤트를 식별하기 위한 기본 키
 - `itinerary_item_id`
     - 이동 이벤트는 일정 항목에 종속되므로 **1:N 관계**
@@ -2054,7 +1832,6 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
     이동 자체의 속성이 아닌,
     
     **일정 내에서 해당 이동 이벤트에 할당된 시간**을 의미한다.
-    
 
 ---
 
@@ -2082,86 +1859,4 @@ AI가 생성한 텍스트 메시지의 내용과 생성 시점을 기록한다.
 | PK_itinerary_item_transports | id | PK | 이동 이벤트 식별 |
 | idx_item_transports_item_id | itinerary_item_id | INDEX | 일정 항목별 이동 이벤트 조회 |
 | idx_item_transports_item_order | (itinerary_item_id, event_order) | INDEX | 일정 내 이벤트 순서 정렬 |
-
-## 28. `chat_message_reads` 테이블 정의
-
-### 테이블 설명
-
-`chat_message_reads` 테이블은
-
-채팅방 내 **각 메시지에 대해 사용자별 읽음 상태를 관리**하기 위한 테이블이다.
-
-하나의 메시지(`chat_messages`)에 대해 유저별 읽음 상태를 기록함으로서 메세지별 읽음처리를 지원한다.
-
----
-
-### 컬럼 목록
-
-| 컬럼명 | 데이터 타입 | NULL 허용 | PK / FK | 설명 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | NOT NULL | PK | 메시지 읽음 레코드를 식별하는 기본 키 |
-| participants_id | BIGINT | NOT NULL | FK (chat_participants.participants_id) | 메시지를 읽은 채팅방 참여자 |
-| message_id | BIGINT | NOT NULL | FK (chat_messages.id) | 읽은 대상 메시지 |
-| read_at | DATETIME | NOT NULL |  | 메시지를 읽은 시각 |
-
----
-
-### PK / FK 관계 설명
-
-- `id`
-    - 메시지 읽음 이벤트를 식별하기 위한 단일 PK
-- `participants_id`
-    - 채팅방 참여자 단위로 읽음 상태를 관리하기 위해 `chat_participants` 참조
-- `message_id`
-    - 읽음 대상이 되는 채팅 메시지
-
----
-
-### 컬럼 설계 이유
-
-- **participants_id (NOT NULL)**
-    
-    단순 사용자(user)가 아니라
-    
-    **“어떤 채팅방의 어떤 참여자”** 기준으로 읽음 상태를 관리하기 위해
-    
-    `chat_participants`를 참조하도록 설계하였다.
-    
-- **message_id (NOT NULL)**
-    
-    읽음 처리는 메시지 단위로 이루어지므로 필수 값으로 설정하였다.
-    
-- **read_at**
-    
-    단순 읽음 여부(Boolean)가 아니라
-    
-    실제 읽은 시점을 기록하여
-    
-    추후 “언제 읽었는지” 표시나 분석 확장을 가능하게 한다.
-    
-
----
-
-### 기능적 역할
-
-- 메시지별 **읽은 인원 수 계산 → 메시지별로 안읽음 숫자 표시**
-
----
-
-### 설계 근거 요약
-
-- 메시지와 사용자 간 **N:M 관계**를 명확히 분리하여 관리
-- 읽음 상태를 독립 테이블로 분리함으로써 메시지 테이블 비대화 방지
-- 사용자별 읽음 처리, 메시지별 읽음 수 집계 모두 유연하게 대응 가능
-
----
-
-### chat_message_reads 인덱스 설계
-
-| 인덱스명 | 인덱스 컬럼 | 유형 | 설명 |
-|--------|------------|------|------|
-| pk_chat_message_reads | id | PK | 메시지 읽음 이력을 식별하기 위한 기본 키 |
-| idx_chat_message_reads_message | message_id | INDEX | 특정 메시지를 읽은 참여자 목록 조회 시 사용 |
-| idx_chat_message_reads_participant | participants_id | INDEX | 특정 참여자가 읽은 메시지 목록 조회 시 사용 |
-| uk_chat_message_reads_unique | (message_id, participants_id) | UNIQUE | 동일 참여자가 동일 메시지를 중복으로 읽음 처리하지 않도록 보장 |
 
