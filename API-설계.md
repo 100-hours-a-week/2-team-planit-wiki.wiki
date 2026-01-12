@@ -1,16 +1,13 @@
 API 설계
 https://docs.google.com/spreadsheets/d/1piMuSnazdPRsG4V_kLcYimDGz1uQqhjpvcoxWEU_TlE/edit?gid=1878554884#gid=1878554884
 
-아래는 **팀 위키에 그대로 붙여도 되는 “REST API Best Practice(스스로 정리 문서)” 템플릿**이야.
-(과제 요구사항에 있는 “왜 GET/POST/PUT/PATCH를 썼는지”, “요청/응답에 뭐가 필요했는지”, “시나리오/페이징/정렬/필터링”까지 포함해서 구성했어.)
-
 ---
 
-# REST API 설계 Best Practice (우리 프로젝트 기준)
+# REST API 설계 Best Practice
 
 ## 1. 설계 목표
 
-우리 서비스는 **여행 생성 → AI 일정 생성 → 채팅 → 커뮤니티 공유 → 알림** 흐름을 가진다.
+PLanit는 **여행 생성 → AI 일정 생성 → 채팅 → 커뮤니티 공유 → 알림** 흐름을 가진다.
 따라서 API는 아래 목표를 만족하도록 설계한다.
 
 * **리소스 중심**(명사)으로 URI를 구성한다.
@@ -40,7 +37,7 @@ https://docs.google.com/spreadsheets/d/1piMuSnazdPRsG4V_kLcYimDGz1uQqhjpvcoxWEU_
 
 ---
 
-## 3. HTTP Method 사용 기준 (면접 답변용으로 바로 써도 됨)
+## 3. HTTP Method 사용 기준
 
 ### 3.1 GET (조회)
 
@@ -72,19 +69,9 @@ https://docs.google.com/spreadsheets/d/1piMuSnazdPRsG4V_kLcYimDGz1uQqhjpvcoxWEU_
 
 ## 4. Request 설계 원칙
 
-### 4.1 조회 조건은 Query, 그 외는 Body
-
-* 목록 조회(검색/정렬/페이징)는 Query
-
-  * `GET /posts?page=0&size=20&sort=LATEST&keyword=도쿄`
-* 생성/수정은 Body(JSON)
-
-> (너희 프로젝트에서 “쿼리 말고 body로 줘야 해” 같은 요구가 있으면, **그 API는 POST/PATCH로 바꿔서 Body를 받는 설계**로 정리하면 된다.)
-
-### 4.2 필수/선택 필드 명확히
+### 필수/선택 필드 명확히
 
 * 문서에 “필수/선택”을 명시한다.
-* 프론트 validation + 서버 validation 둘 다 전제한다.
 
 ---
 
@@ -99,7 +86,6 @@ https://docs.google.com/spreadsheets/d/1piMuSnazdPRsG4V_kLcYimDGz1uQqhjpvcoxWEU_
 }
 ```
 
-* `message`는 프론트/모바일에서 공통 처리 가능한 **고정 코드**로 사용
 * `data`는 성공 결과 payload
 
 ### 5.2 공통 에러 응답
@@ -107,15 +93,13 @@ https://docs.google.com/spreadsheets/d/1piMuSnazdPRsG4V_kLcYimDGz1uQqhjpvcoxWEU_
 ```json
 {
   "message": "error_message_code",
-  "error": {
-    "code": "DOMAIN_ERROR_CODE",
+  "data": {
     "details": "optional detail"
   }
 }
 ```
 
 * `message`: 사용자에게 보여줄 수 있는 수준의 에러 메시지 키
-* `error.code`: 서버 내부적으로 분기하기 쉬운 코드 (예: `TRIP_NOT_FOUND`)
 * `details`: 디버깅용 (운영에서는 숨기거나 축소 가능)
 
 ---
@@ -168,18 +152,16 @@ https://docs.google.com/spreadsheets/d/1piMuSnazdPRsG4V_kLcYimDGz1uQqhjpvcoxWEU_
 
 ---
 
-## 8. 인증/인가 규칙 (우리 프로젝트 기준)
+## 8. 인증/인가 규칙
 
 * 로그인 성공 시 Access Token 발급
 * 인증이 필요한 API는 토큰 기반으로 사용자 식별
 * 권한 체크는 서버에서 수행 (클라 신뢰 X)
 * “작성자만 수정/삭제 가능” 같은 정책은 403으로 통일
 
-> (너가 말했던 것처럼 **리프레시 토큰 미사용**이면, “Access Token 만료 시 재로그인” 정책도 문서에 적어두면 설득력 좋아짐.)
-
 ---
 
-## 9. 우리 프로젝트에서 자주 나오는 설계 의사결정 예시
+## 9. 설계 의사결정 예시
 
 ### 9.1 “왜 AI 일정 생성은 POST인가?”
 
