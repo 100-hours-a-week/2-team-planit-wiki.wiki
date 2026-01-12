@@ -316,6 +316,23 @@ feature/* | 개발 환경 (Dev) | - | feature/* 브랜치에 Push 발생 시
 2. Deployment branches를 main으로 설정한다.
 3.  배포 전 승인 단계를 설정하기 위해 Required reviewers를 활성화하고 담당자를 지정한다.
 
+### GitHub Secrets 등록
+
+Secret을 등록하면 `${{ secrets.변수명 }}` 형태의 문법을 통해 `.yml` 파일에서 호출할 수 있다. 깃허브는 이 값이 로그에 노출되지 않도록 자동으로 마스킹(***) 처리한다.
+
+1. 각  GitHub Repository > Settings > Security > Secrets and variables > Actions를 클릭한다.
+2. 우측 상단의 *New repository secret* 버튼을 클릭하여 새로운 변수를 등록한다.
+3. Secret 변수 명세
+
+Name | Value 예시 | 역할
+-- | -- | --
+EC2_HOST | 13.124.xxx.xxx | EC2 인스턴스의 탄력적 IP 또는 퍼블릭 DNS 주소
+EC2_USERNAME | ubuntu | EC2 접속 계정 이름 (Ubuntu 기본값: ubuntu)
+EC2_SSH_KEY | -----BEGIN RSA PRIVATE KEY----- ... | .pem 파일의 텍스트 내용 전체 (비공개 키)
+MYSQL_PASSWORD | user_password_1234 | Spring Boot의 application.yml 등에 주입할 DB 비밀번호
+MONGODB_URI | mongodb://user:pass@localhost:27017 | MongoDB 접속을 위한 커넥션 스트링
+
+
 ### FE 설정 파일
 
 - fe-cd.yml
