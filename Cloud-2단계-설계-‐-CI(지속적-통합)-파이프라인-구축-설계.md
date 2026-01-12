@@ -550,9 +550,9 @@ jobs:
         run: |
           STATUS="${{ job.status }}"
           if [ "$STATUS" = "success" ]; then
-            MSG="✅ CI 성공!"
+            MSG="CI 성공!"
           else
-            MSG="❌ CI 실패! <@&${{ secrets.DISCORD_ROLE_ID }}>"
+            MSG="CI 실패! <@&${{ secrets.DISCORD_ROLE_ID }}>"
           fi
 
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -595,7 +595,7 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Static Analysis (ESLint -> file)
+      - name: Static Analysis
         run: |
           mkdir -p reports
           npx eslint . -f json -o reports/eslint-report.json
@@ -676,7 +676,7 @@ jobs:
       - name: Install Dependencies
         run: pip install -r requirements.txt
 
-      - name: Static Analysis (Ruff -> file)
+      - name: Static Analysis
         run: |
           mkdir -p reports
           ruff check . --output-format json > reports/ruff-report.json
