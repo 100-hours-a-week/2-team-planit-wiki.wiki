@@ -346,44 +346,44 @@ on:
 
 jobs:
   deploy:
-    # develop -> main 병합 완료 시 실행
-    if: github.event.pull_request.merged == true
+    if: github.event.pull_request.merged == true  # develop -> main 병합 완료시 실행
     runs-on: ubuntu-latest
-    environment: production
+    environment: production  # 담당자 승인이 필요함
 
     steps:
       - name: 소스 코드 체크아웃
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4  # 현재 코드를 인스턴스에 전송
 
       - name: Node.js 설정
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '20'  # Node.js 20 버전 불러오기
 
-      - name: 패키지 설치 및 빌드
+      - name: 패키지 설치 및 react 빌드
         run: |
           npm install
           npm run build
 
-      - name: 정적 파일을 SCP로 서버에 전송
+      - name: 빌드된 정적 파일을 SCP로 서버에 전송
         uses: appleboy/scp-action@master
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          source: "dist/*"                 # 빌드 결과물 경로
-          target: "/var/www/frontend"      # Caddy가 바라보는 웹 루트 경로
-          strip_components: 1
+          source: "dist/*"  # 빌드 결과물만 전송
+          target: "/var/www/frontend"  # Caddy가 바라보고 있는 경로
+          strip_components: 1  # 'dist/' 폴더 계층을 제외하고 전송하기
 
-      - name: Caddy 설정 리로드 (무중단 적용)
+      - name: 배포 완료 및 Caddy 상태 확인
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            # Caddy 설정을 무중단으로 새로고침
+            # 파일이 잘 전송되었는지 확인하기 위해 Caddy 새로고침
             sudo systemctl reload caddy
+            echo "FE 정적 파일 배포가 성공적으로 완료되었습니다"
 ```
 
 ### BE
