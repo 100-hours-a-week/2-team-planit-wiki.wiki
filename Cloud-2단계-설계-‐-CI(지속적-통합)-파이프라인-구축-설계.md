@@ -129,9 +129,11 @@ develop → main | Pull Request 생성 및 커밋 변경 | 정적 분석 → 빌
 
 ## CI 파이프라인 단계별 설정
 
-`develop PR  → 정적 분석 → 빌드 → 테스트 → 검증 결과 저장
+```markdown
+develop PR  → 정적 분석 → 빌드 → 테스트 → 검증 결과 저장
 
- main   PR  → 정적 분석 → 빌드 → 테스트 → 품질/보안검사 → 검증 결과 저장`
+ main   PR  → 정적 분석 → 빌드 → 테스트 → 품질/보안검사 → 검증 결과 저장
+```
 
 
 CI 파이프라인은 변경 사항이 병합되는 대상 브랜치의 역할에 따라 검증 강도를 구분하였다.
@@ -144,3 +146,549 @@ CI 파이프라인은 변경 사항이 병합되는 대상 브랜치의 역할�
 또한 실행 시간 제약을 완화하기 위해 GitHub Actions Cache를 활용한다. Gradle, npm, pip/poetry 등 저장소별 의존성 캐시를 재사용함으로써 반복 실행 시 설치 시간을 단축하고, 동일한 검증 범위를 유지하면서도 전체 CI 실행 비용을 절감한다
 
 이와 같은 브랜치 중심의 CI 설계를 통해,불필요한 중복 검증으로 인한 실행 시간 낭비를 줄이면서도,기준 브랜치에 반영되는 코드에 대해서는 충분한 신뢰도를 확보할 수 있도록 하였다
+
+
+
+
+### **1. 정적 분석 단계**
+
+저장소 | 수행 작업 | 사용 도구 | 검증 목적
+-- | -- | -- | --
+Backend | 정적 분석 수행 | PMD | 코드 규칙 위반 및 정적 분석으로 탐지 가능한 오류를 실행 전 단계에서 차단
+Frontend | 정적 분석 수행 | ESLint | 코드 규칙 위반 및 정적 분석으로 탐지 가능한 오류를 실행 전 단계에서 차단
+AI | 정적 분석 수행 | Ruff | 코드 규칙 위반 및 정적 분석으로 탐지 가능한 오류를 실행 전 단계에서 차단
+
+도입 이유
+
+- 코드 실행 이전에 소스 코드 자체를 검사하여 규칙 위반 및 명백한 오류를 조기에 탐지하기 위함.
+- 개발자들의 코드리뷰 부담을 낮추기 위한 자동화된 정적 분석이 필요하다고 판단.
+
+역할
+
+- 코드 규칙 위반, 포맷 불일치, 오류 검사
+- 실행 비용이 낮은 단계에서 빠른 실패 처리하여 CI흐름을 효율적으로 관리
+
+**기대 효과**
+
+- 문제가 있는 변경 사항을 빠르게 차단하여 CI 전체 실행 시간을 단축
+- 리뷰 과정에서 반복되는 스타일·규칙 관련 피드백 부담 해소
+
+사용 도구 비교 
+
+- 백엔드 정적 분석 도구(PMD)
+
+도구 | 가능한 작업 | 탐지 범위 | 실행 시간 특성
+-- | -- | -- | --
+Checkstyle | 코드 스타일, 네이밍, 포맷, 구조 규칙 검사 | 스타일·규칙 위반 | 매우 빠름
+PMD | 코드 스멜, 불필요한 코드, 복잡도, 잠재 버그 | 로직 품질·가독성 | 빠름
+SpotBugs | NPE 가능성, 리소스 누수, 스레드 이슈 | 실행 시 오류 가능성 | 보통
+SonarQube | 버그, 코드 스멜, 보안 취약점, 중복 코드 | 종합 품질 지표 | 느림
+Error Prone | 컴파일 시점 논리 오류 탐지 | 컴파일 단계 오류 | 보통
+ArchUnit | 아키텍처 규칙 검증 | 구조·의존성 규칙 | 보통
+
+PMD 선정 이유 
+
+- CI 초기 탐색 단계에서는 빠른 실행을 통해 변경 사항에 대한 문제 여부를 신속히 판단하는 것이 중요하다고 보았고, 그 중에서 단순 코드 스타일 비교보다 코드 구조나 로직 상의 문제를 사전에 탐지 할 수 있는 PMD가 적합하다고 판단하였다.
+
+---
+
+- 프론트 정적 분석 도구(ESLint)
+
+도구 | 가능한 작업 | 탐지 범위 | 실행 시간 특성
+-- | -- | -- | --
+ESLint | 문법 오류, 잠재 버그, React Hooks 규칙 위반, TypeScript 규칙 검사 | 로직 오류 · 코드 스멜 · 규칙 위반 | 매우 빠름
+Prettier | 코드 포맷 정렬, 스타일 자동 수정 | 스타일 일관성 | 매우 빠름
+TypeScript (tsc) | 타입 오류, 인터페이스 불일치, null/undefined 문제 | 타입 안정성 | 보통
+Stylelint | 잘못된 CSS 문법, 중복 스타일, 금지 규칙 검사 | 스타일시트 규칙 위반 | 빠름
+SonarQube | 코드 스멜, 버그, 보안 취약점, 중복 코드 | 종합 품질 지표 | 느림
+
+ESLint 선정 이유
+
+- CI 초기 탐색 단계에서는 빠른 실행을 통해 변경 사항에 대한 문제 여부를 신속히 판단하는 것이 중요하다고 보았고, 그 중에서 단순 스타일 검사보다는 문법 오류, 로직 오류, React 규칙 위반 등 실행 이전에 탐지 가능한 문제를 확인할 수 있는 정적 분석 도구가 필요하다고 판단하여 ESLint를 선정하였다.
+
+---
+
+- AI 정적 분석 도구(Ruff)
+
+도구 | 분석 방식 | 가능한 작업 | 탐지 범위 | 실행 시간 특성
+-- | -- | -- | -- | --
+Ruff | AST 기반 정적 분석 | 문법 오류, 코드 스멜, 불필요한 코드, 일부 포맷 검사 | 로직 오류 · 코드 스멜 · 규칙 위반 | 매우 빠름
+Flake8 | 규칙 기반 정적 분석 | 문법 오류, 스타일 위반, 간단한 코드 품질 검사 | 문법·스타일 위반 | 빠름
+Black | 포맷 규칙 기반 | 코드 자동 포맷팅 | 스타일 일관성 | 매우 빠름
+isort | 토큰 분석 | import 정렬 및 그룹화 | import 순서·구조 | 매우 빠름
+mypy | 타입 시스템 분석 | 타입 오류, 함수 시그니처 불일치 | 타입 안정성 | 보통
+Pylint | AST + 규칙 기반 | 코드 스멜, 설계 문제, 스타일, 오류 탐지 | 전반적 코드 품질 | 느림
+
+- CI 초기 탐색 단계에서는 실행 비용이 낮고 빠르게 문제 여부를 판단할 수 있는 정적 분석 도구가 필요하다고 보았다.
+- Ruff는 기존 Python 정적 분석 도구 대비 매우 빠른 실행 속도를 제공하면서도 폭넓은 규칙 기반 분석이 가능하여 선정하였다.
+
+---
+
+### **2. 빌드 단계**
+
+저장소 | 수행 작업 | 사용 도구 | 검증 목적
+-- | -- | -- | --
+Backend | 컴파일 및 패키징 | Gradle | 컴파일/의존성 오류 조기 발견
+Frontend | 번들링 및 빌드 산출물 생성 | Next | 브라우저 실행 가능 상태 검증
+AI | 실행 환경 구성 및 기본 실행 검증 | pip/poetry | 런타임 오류 가능성 사전 확인
+
+도입 이유
+
+- 코드 변경이 실제 실행 환경에서 정상적으로 동작 가능한 상태인지 사전에 검증 필요
+- 컴파일 오류, 의존성 누락, 설정 오류 등은 테스트 이전 단계에서 확인하는 것이 효율적
+
+역할
+
+- Backend: 컴파일 및 패키징을 통해 실행 가능한 애플리케이션 단위를 준비.
+- Frontend: 정적 자원 번들링을 통해 브라우저 실행 가능 여부를 확인
+- AI: 의존성 설치 및 실행 환경 구성을 통해 런타임 오류 가능성을 사전에 확인
+
+기대 효과
+
+- 실행 불가능한 코드가 main 브랜치에 병합되는 것을 방지.
+
+---
+
+### **3. 테스트 단계**
+
+저장소 | 수행 작업 | 사용 도구 | 검증 목적
+-- | -- | -- | --
+Backend | 테스트 수행 | JUnit | 변경으로 인한 기능 회귀 조기 탐지
+Frontend | 테스트 수행 | Jest | UI/로직 회귀 조기 탐지
+AI | 테스트 수행 | pytest | API/로직 기본 동작 검증
+
+도입 이유
+
+- 컴파일 및 빌드를 통과하더라도 코드 변경이 기능과 주요 흐름을 깨뜨릴 가능성 존재
+
+역할 
+
+- 핵심 비즈니스 로직 및 주요 기능 검증
+
+기대 효과
+
+- 배포 시점에 발견될 수 있는 오류를 PR단계에서 사전에 차단
+
+---
+
+### **4. 보안/품질 분석 단계**
+
+저장소 | 수행 작업 | 사용 도구 | 검증 목적
+-- | -- | -- | --
+공통 | 품질 분석 및 Quality Gate 평가 | SonarCloud | 결함·취약 패턴 사전 차단
+
+도입 이유
+
+- 빌드 및 테스트 만으로는 코드 수준의 품질 문제나 보안 취약 패턴을 충분히 검증하기 어려움.
+- 배포되는 코드에 대해서는 보다 강화된 품질 기준이 필요
+
+역할
+
+- 정적 분석 기반의 품질 지표 및 보안 규칙을 평가한다.
+- Quality Gate 결과를 main 브랜치 병합 여부 판단에 활용.
+
+기대 효과
+
+- 잠재적인 결함, 유지보수 리스크, 보안 취약 패턴을 사전에 탐지
+
+---
+
+### **5. 검증 결과 저장 단계**
+
+저장소 | 저장 대상 | 사용 도구 | 목적
+-- | -- | -- | --
+공통 | 테스트 리포트, 분석 로그, 실행 로그 | GitHub Actions Artifacts | 실패 원인 분석 및 검증 이력 추적
+
+도입 이유 
+
+- GitHub Actions 기본 UI는 실행 로그 중심으로 설계되어 있어, 테스트 결과 리포트나 분석 산출물을 구조적으로 확인·비교하기 어려움.
+- CI 실패 원인을 명확히 추적하기 위한 별도의 결과 보관 수단이 필요
+
+역할
+
+- CI 실행 과정에서 생성된 테스트 결과 및 분석 로그를 저장
+
+기대 효과
+
+- PR 단계에서 발생한 실패 원인을 빠르게 분석 가능
+- 검증 이력을 기반으로 CI 문제를 추적 가능
+
+# 파이프라인 단계별 구성 명세
+
+## 초기 설정
+
+### **1) CI 설정 파일 구조**
+
+각 저장소는 .github/workflows/ci.yml 파일로 CI를 정의한다.
+
+**주요 구성 요소**
+
+- jobs: 저장소별 CI 작업 정의
+- steps: 체크아웃 → 환경 세팅 → 정적 분석/빌드/테스트 → 보안/품질 검사→ 아티팩트 업로드
+- if 조건: PR 대상 브랜치가 develop인지 main인지에 따라 보안/품질 검사 단계를 분기
+
+**핵심 트리거 설정**
+
+- PR 대상 브랜치가 **develop 또는 main**일 때 실행
+- **develop 브랜치에 merge가 발생하는 경우** push 이벤트로 실행하여 통합 상태를 재검증
+- PR에 커밋이 추가/수정되면 자동 재실행
+
+---
+
+### **2) 성공/실패 기준**
+
+**성공 조건**
+
+- 워크플로 내 실행된 모든 단계가 정상 종료(Exit code 0)
+- 정적 분석에서 규칙 위반이 없을 것
+- 빌드가 성공할 것
+- 테스트가 성공할 것
+- SonarCloud Quality Gate가 통과할 것
+
+**실패 조건**
+
+- 정적 분석, 빌드, 테스트 중 하나라도 실패하면 워크플로는 실패 처리
+- SonarCloud Quality Gate가 실패하면 병합을 차단
+- 위 조건 중 하나라도 충족하지 못하면 PR은 병합할 수 없다(Branch Protection의 Required Checks로 적용)
+
+---
+
+### **3) 캐시 적용 정책**
+
+- 목적
+    - 의존성 다운로드 시간을 단축하여 월 2,000분 제한 내에서 CI 효율 극대화
+    - 반복 실행 시 가장 많은 시간을 소모하는 의존성 다운로드 단계의 실행 시간을 최소화하는 것을 목표
+
+- Backend (Gradle)
+    - 캐시 경로: ~/.gradle/caches, ~/.gradle/wrapper
+    - key: ${{ runner.os }}-gradle
+    
+    ```yaml
+          - name: Cache Gradle
+            uses: actions/cache@v4
+            with:
+              path: |
+                ~/.gradle/caches
+                ~/.gradle/wrapper
+              key: ${{ runner.os }}-gradle
+    ```
+    
+- Frontend (npm)
+    - 캐시 경로: ~/.npm
+    - key: ${{ runner.os }}-npm
+    
+    ```yaml
+          - name: Cache npm
+            uses: actions/cache@v4
+            with:
+              path: ~/.npm
+              key: ${{ runner.os }}-npm
+    ```
+    
+- AI (pip)
+    - 캐시 경로: ~/.cache/pip
+    - key: ${{ runner.os }}-pip
+    
+    ```yaml
+          - name: Cache pip
+            uses: actions/cache@v4
+            with:
+              path: ~/.cache/pip
+              key: ${{ runner.os }}-pip
+    ```
+    
+
+---
+
+### **4) 아티팩트 보관 정책**
+- GitHub Actions Artifacts를 사용한다.
+- 실행 산출물(JAR, dist 등)은 저장하지 않는다.
+- 보관 대상은 검증 이력 중심으로 제한한다.
+    - 정적 분석 결과(리포트/로그)
+    - 테스트 결과 리포트
+- 보관 기간은 GitHub Actions Artifacts 무료 저장 용량을 고려하여 7일으로 설정한다
+
+```yaml
+      - name: Upload Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-analysis-test-${{ github.sha }}
+          path: |
+            reports/eslint-report.json
+            coverage/**
+            test-results/**
+          retention-days: 7
+```
+
+---
+
+### **5) CI 실패 알림 정책(Discord)**
+
+- CI 실패 시 원인 공유 및 즉시 대응을 위해 Discord 채널로 알림을 전송한다.
+- 알림은 실행 시간이 긴 main branch CI 동작 상황에서만 전송하여 채널 노이즈를 최소화한다.
+- 실행 결과와 Github Actions 실행 링크를 포함하여 빠른 접근이 가능하도록 한다.
+
+```yaml
+       - name: Send Discord Notification
+        if: github.event.pull_request.base.ref == 'main'
+        run: |
+        STATUS="${{ job.status }}"
+          if [ "$STATUS" = "success" ]; then
+            MSG="CI 성공!"
+          else
+            MSG="CI 실패! <@&${{ secrets.DISCORD_ROLE_ID }}>"
+          fi
+
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d "{\"content\": \"${MSG}\n[로그 확인하기](${RUN_URL})\"}" \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
+```
+
+---
+
+## 레포지토리별 ci.yml
+
+백엔드 ci.yml
+
+```yaml
+name: CI - Backend
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+
+      - name: Static Analysis 
+        run: ./gradlew pmdMain pmdTest --no-daemon
+
+      - name: Build
+        run: ./gradlew build --no-daemon -x test
+
+      - name: Test
+        run: ./gradlew test --no-daemon
+
+      - name: SonarCloud Analysis
+        if: github.event.pull_request.base.ref == 'main'
+        uses: SonarSource/sonarcloud-github-action@v2
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+
+      - name: Upload Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-analysis-test-${{ github.sha }}
+          path: |
+            build/reports/pmd/**
+            build/test-results/**
+          retention-days: 7
+          
+       - name: Send Discord Notification
+        if: github.event.pull_request.base.ref == 'main'
+        run: |
+          STATUS="${{ job.status }}"
+          if [ "$STATUS" = "success" ]; then
+            MSG="✅ CI 성공!"
+          else
+            MSG="❌ CI 실패! <@&${{ secrets.DISCORD_ROLE_ID }}>"
+          fi
+
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d "{\"content\": \"${MSG}\n🔗 [로그 확인하기](${RUN_URL})\"}" \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
+```
+
+front ci.yml
+
+```yaml
+name: CI - Frontend
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+jobs:
+  frontend-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Static Analysis (ESLint -> file)
+        run: |
+          mkdir -p reports
+          npx eslint . -f json -o reports/eslint-report.json
+
+      - name: Build 
+        run: npm run build
+
+      - name: Test 
+        run: npm test -- --ci
+
+      - name: SonarCloud Analysis 
+        if: github.event.pull_request.base.ref == 'main'
+        uses: SonarSource/sonarcloud-github-action@v2
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+
+      - name: Upload Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-analysis-test-${{ github.sha }}
+          path: |
+            reports/eslint-report.json
+            coverage/**
+            test-results/**
+          retention-days: 7
+          
+       - name: Send Discord Notification
+        if: github.event.pull_request.base.ref == 'main'
+        run: |
+          STATUS="${{ job.status }}"
+          if [ "$STATUS" = "success" ]; then
+            MSG="CI 성공!"
+          else
+            MSG="CI 실패! <@&${{ secrets.DISCORD_ROLE_ID }}>"
+          fi
+
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d "{\"content\": \"${MSG}\n[로그 확인하기](${RUN_URL})\"}" \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
+```
+
+ai ci.yml
+
+```yaml
+name: CI - AI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+jobs:
+  ai-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Static Analysis (Ruff -> file)
+        run: |
+          mkdir -p reports
+          ruff check . --output-format json > reports/ruff-report.json
+
+      - name: Test
+        run: pytest -q --junitxml=reports/pytest-report.xml
+
+      - name: SonarCloud Analysis
+        if: github.event.pull_request.base.ref == 'main'
+        uses: SonarSource/sonarcloud-github-action@v2
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+
+      - name: Upload Reports 
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-analysis-test-${{ github.sha }}
+          path: reports/**
+          retention-days: 7
+          
+      - name: Send Discord Notification
+        if: github.event.pull_request.base.ref == 'main'
+        run: |
+          STATUS="${{ job.status }}"
+          if [ "$STATUS" = "success" ]; then
+            MSG="CI 성공!"
+          else
+            MSG="CI 실패! <@&${{ secrets.DISCORD_ROLE_ID }}>"
+          fi
+
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d "{\"content\": \"${MSG}\n[로그 확인하기](${RUN_URL})\"}" \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
+```
+
