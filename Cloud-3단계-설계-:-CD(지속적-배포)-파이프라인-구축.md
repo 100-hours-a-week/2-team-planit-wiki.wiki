@@ -299,4 +299,4 @@ develop | 통합 검증 환경 (Test) | CI (Build/Test) | feature → develop PR
 feature/* | 개발 환경 (Dev) | - | feature/* 브랜치에 Push 발생 시
 
 
-🔻 설정 및 스크립트 명세
+## 🔻 설정 및 스크립트 명세
