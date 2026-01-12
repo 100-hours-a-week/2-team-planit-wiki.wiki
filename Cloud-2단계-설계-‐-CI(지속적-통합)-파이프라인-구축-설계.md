@@ -338,6 +338,31 @@ AI | 테스트 수행 | pytest | API/로직 기본 동작 검증
 - PR 단계에서 발생한 실패 원인을 빠르게 분석 가능
 - 검증 이력을 기반으로 CI 문제를 추적 가능
 
+
+---
+
+### **6. CI 결과 알림 단계 (Discord)**
+
+저장소 | 수행 작업 | 사용 도구 | 목적
+-- | -- | -- | --
+공통 | CI 실행 결과 알림 전송 | Discord Webhook | CI 결과 즉시 공유 및 대응 속도 향상
+
+**도입 이유**
+
+- CI 성공 실패 여부를 GitHub Actions 화면에 직접 접속해야만 확인할 수 있어, 문제 발생 시 인지 시점이 늦어질 수 있다.
+- 특히 main 브랜치 CI는 검증 단계가 많아 실행 시간이 길기 때문에, 결과를 수동으로 확인하는 방식은 운영 효율이 떨어진다고 판단하였다.
+
+**역할**
+
+- main 브랜치 CI 실행 결과를 Discord 채널로 자동 전송
+- 성공/실패 여부와 함께 GitHub Actions 실행 링크를 제공하여 로그 및 아티팩트로 빠르게 접근할 수 있도록 지원
+
+**기대 효과**
+
+- CI 실패를 즉시 인지하여 빠른 원인 분석 및 대응 가능
+- CI 결과 공유를 자동화하여 팀 커뮤니케이션 비용 절감
+
+
 ---
 
 # 파이프라인 단계별 구성 명세
@@ -452,13 +477,12 @@ AI | 테스트 수행 | pytest | API/로직 기본 동작 검증
 
 ### **5) CI 실패 알림 정책(Discord)**
 
-- CI 실패 시 원인 공유 및 즉시 대응을 위해 Discord 채널로 알림을 전송한다.
-- 알림은 실행 시간이 긴 main branch CI 동작 상황에서만 전송하여 채널 노이즈를 최소화한다.
+- CI 종료 시 결과를 Discord 채널로 알림을 전송한다.
 - 실행 결과와 Github Actions 실행 링크를 포함하여 빠른 접근이 가능하도록 한다.
 
 ```yaml
        - name: Send Discord Notification
-        if: github.event.pull_request.base.ref == 'main'
+        if: always()
         run: |
         STATUS="${{ job.status }}"
           if [ "$STATUS" = "success" ]; then
@@ -546,7 +570,7 @@ jobs:
           retention-days: 7
           
        - name: Send Discord Notification
-        if: github.event.pull_request.base.ref == 'main'
+        if: always()
         run: |
           STATUS="${{ job.status }}"
           if [ "$STATUS" = "success" ]; then
@@ -628,7 +652,7 @@ jobs:
           retention-days: 7
           
        - name: Send Discord Notification
-        if: github.event.pull_request.base.ref == 'main'
+        if: always()
         run: |
           STATUS="${{ job.status }}"
           if [ "$STATUS" = "success" ]; then
@@ -703,7 +727,7 @@ jobs:
           retention-days: 7
           
       - name: Send Discord Notification
-        if: github.event.pull_request.base.ref == 'main'
+        if: always()
         run: |
           STATUS="${{ job.status }}"
           if [ "$STATUS" = "success" ]; then
