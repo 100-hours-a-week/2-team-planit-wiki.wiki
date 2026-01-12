@@ -300,3 +300,62 @@ feature/* | 개발 환경 (Dev) | - | feature/* 브랜치에 Push 발생 시
 
 
 ## 🔻 설정 및 스크립트 명세
+
+### 승인 절차 설정
+
+1. 각 GitHub Repository > Settings > Environments 메뉴에서 production 환경을 생성한다.
+2. Deployment branches를 main으로 설정한다.
+3.  배포 전 승인 단계를 설정하기 위해 Required reviewers를 활성화하고 담당자를 지정한다.
+
+### FE 설정 파일
+
+- fe-cd.yml
+```yaml
+name: Frontend CD
+
+on:
+  pull_request:
+    branches: [ main ]
+    types: [ closed ]
+
+jobs:
+  deploy:
+    # develop -> main 병합 완료 시 실행
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: 소스 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 패키지 설치 및 빌드
+        run: |
+          npm install
+          npm run build
+
+      - name: 정적 파일을 SCP로 서버에 전송
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "dist/*"                 # 빌드 결과물 경로
+          target: "/var/www/frontend"      # Caddy가 바라보는 웹 루트 경로
+          strip_components: 1
+
+      - name: Caddy 설정 리로드 (무중단 적용)
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            # Caddy 설정을 무중단으로 새로고침
+            sudo systemctl reload caddy
+```
