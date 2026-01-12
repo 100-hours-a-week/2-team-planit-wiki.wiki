@@ -9,9 +9,10 @@
     - 단일 AWS EC2, T4g.medium 인스턴스
         - Caddy(WS), Spring Boot(WAS), MySQL(DB), MongoDB(DB)
     - RunPod Serverless
-        - AI Custom
-<img width="2816" height="1536" alt="아키텍처 다이어그램 2-1" src="https://github.com/user-attachments/assets/c85d8698-9b01-41a6-a19d-b09695111edc" />
- Model
+        - AI Custom Model
+
+<img width="2816" height="1536" alt="아키텍처 다이어그램 2-1" src="https://github.com/user-attachments/assets/b4f87ff3-077c-4829-8780-34ad8d94ddf0" />
+
 
 
 
