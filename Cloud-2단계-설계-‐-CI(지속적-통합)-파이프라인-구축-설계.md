@@ -69,7 +69,8 @@ CI 트리거 구성 | push, pull_request 등 이벤트 기반 | Job 및 트리�
 # CI 파이프라인 설계
 
 ## 전체 파이프라인
-<img width="522" height="1032" alt="제목 없는 다이어그램 drawio (1)" src="https://github.com/user-attachments/assets/088325df-6855-4491-87f5-8aac9250a910" />
+<img width="522" height="1012" alt="제목 없는 다이어그램 drawio (2)" src="https://github.com/user-attachments/assets/490ead6c-d2cc-41d2-827f-e793146cfd08" />
+
 
 ## 브랜치 전략  및 트리거 정책
 
@@ -132,7 +133,7 @@ develop → main | Pull Request 생성 및 커밋 변경 | 정적 분석 → 빌
 ```markdown
 develop PR  → 정적 분석 → 빌드 → 테스트 → 검증 결과 저장
 
- main   PR  → 정적 분석 → 빌드 → 테스트 → 품질/보안검사 → 검증 결과 저장
+ main   PR  → 정적 분석 → 빌드 → 테스트 → 품질/보안검사 → Discord 알람 → 검증 결과 저장
 ```
 
 
