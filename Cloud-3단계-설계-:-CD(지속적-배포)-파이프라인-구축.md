@@ -9,3 +9,5 @@
 - 지원 비용: AWS 100만원, Runpod 30만원
 
 ### 인프라 환경 분석
+<img width="2816" height="536" alt="아키텍처 다이어그램 2-1" src="https://github.com/user-attachments/assets/734e5a74-b12c-4647-9efa-352e4497e473" />
+
