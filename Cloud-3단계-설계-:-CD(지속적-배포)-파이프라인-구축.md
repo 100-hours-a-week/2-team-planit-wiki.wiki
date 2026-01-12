@@ -17,7 +17,7 @@
     - CI 도구
         - GitHub Actions
 
-<img width="2816" height="536" alt="아키텍처 다이어그램 2-1" src="https://github.com/user-attachments/assets/734e5a74-b12c-4647-9efa-352e4497e473" />
+<img width="2816" height="500" alt="아키텍처 다이어그램 2-1" src="https://github.com/user-attachments/assets/734e5a74-b12c-4647-9efa-352e4497e473" />
 
 - 배경
     - 서버 아키텍처는 1차 설계 구조에서 바뀌지 않는다.
