@@ -69,7 +69,8 @@ CI 트리거 구성 | push, pull_request 등 이벤트 기반 | Job 및 트리�
 # CI 파이프라인 설계
 
 ## 전체 파이프라인
-<img width="522" height="1012" alt="제목 없는 다이어그램 drawio (2)" src="https://github.com/user-attachments/assets/490ead6c-d2cc-41d2-827f-e793146cfd08" />
+<img width="522" height="1012" alt="제목 없는 다이어그램 drawio (3)" src="https://github.com/user-attachments/assets/ab38b7c2-eb7a-43fe-941d-034ba0716dac" />
+
 
 
 ## 브랜치 전략  및 트리거 정책
