@@ -11,7 +11,7 @@
     - RunPod Serverless
         - AI Custom Model
 
-<img width="2816" height="1536" alt="아키텍처 다이어그램 2-1" src="https://github.com/user-attachments/assets/b4f87ff3-077c-4829-8780-34ad8d94ddf0" />
+<img width="1408" height="768" alt="아키텍처 다이어그램 2-1" src="https://github.com/user-attachments/assets/b4f87ff3-077c-4829-8780-34ad8d94ddf0" />
 
 
 
