@@ -359,3 +359,61 @@ jobs:
             # Caddy 설정을 무중단으로 새로고침
             sudo systemctl reload caddy
 ```
+
+### BE
+
+- be-cd.yml
+```yaml
+name: Backend CD
+
+on:
+  pull_request:
+    branches: [ main ]  # main 브랜치로 들어오는 PR 대상
+    types: [ closed ]    # PR이 닫혔을 때 실행
+
+jobs:
+  deploy:
+    # PR이 반려되지 않고 실제로 '병합(Merged)'된 경우에만 실행
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    # GitHub 저장소 설정의 Environments에서 승인 절차를 거치도록 지정
+    environment: production 
+
+    steps:
+      - name: 소스 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: JDK 17 설정
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Gradle 빌드 (테스트 제외)
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean build -x test
+
+      - name: 빌드된 JAR 파일을 SCP로 서버에 전송
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "build/libs/*.jar"       # 전송할 파일 경로
+          target: "/home/ubuntu/app/be"    # 서버 내 목적지 경로
+          strip_components: 2              # 경로에서 상위 2개 폴더 제거
+
+      - name: SSH 접속 후 백엔드 서비스 재시작
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            # 서비스 재시작 및 배포 로그 기록
+            sudo systemctl restart spring-boot-app
+            echo "Deployment completed at $(date)" >> /home/ubuntu/app/be/deploy.log
+            free -m >> /home/ubuntu/app/be/deploy.log
+```
+
