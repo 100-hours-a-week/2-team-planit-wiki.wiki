@@ -180,15 +180,29 @@ MongoDB | 8.2.3 | 호환 | 호환
     - 안정적인 운영을 위해 메모리 사용률 70% 기준을 적용할 경우 최소 4GB 이상의 인스턴스가 필요하다.
 
 <img width="783" height="231" alt="스크린샷 2026-01-08 오후 1 32 38" src="https://github.com/user-attachments/assets/96ca1e42-1975-4435-9591-7537d6cc51f7" />
+<img width="1033" height="181" alt="image" src="https://github.com/user-attachments/assets/559f9f9c-47df-4f5b-b3e8-769eb465eca9" />
 
-컴포넌트 | 최소 RAM | 최소 CPU 점유
--- | -- | --
-Spring Boot | 390MB | 1.4%
-MySQL 8.x | 390MB | 0.6%
-MongoDB | 180MB | 0.6%
-Express | 60MB | 0.1%
-OS (ubuntu) | 450MB | -
-합계 | 약 1.4GB | 약 2.7%
+컴포넌트 | 최소 RAM | 최소 권장 RAM | 최소 CPU 점유
+-- | -- | -- | --
+Caddy | 10MB | 30MB | 0.1%
+Spring Boot | 390MB | 400MB | 1.4%
+MySQL 8.x | 390MB | 512MB | 0.6%
+MongoDB | 180MB | 256MB | 0.6%
+OS (ubuntu) | 450MB | 1GB | 1%
+합계 | 약 1.39GB | 약 2.17GB | 약 3.7%
+
+- 리소스 점유 크기 산정
+    - 최소 RAM: AWS EC2 인스턴스에 커뮤니티 서비스를 띄워 차지하는 RAM 크기를 측정하였다.
+    - 권장 RAM: 각 컴포넌트의 공식 문서에서 최소 권장 RAM 크기를 참조하였다.
+    - 최소 CPU 점유: AWS EC2 인스턴스에 커뮤니티 서비스를 띄워 CPU 점유율을 측정하였다.
+- 참고 문서
+    - [[Spring Boot Doc](https://spring.io/blog/2015/12/10/spring-boot-memory-performance)](https://spring.io/blog/2015/12/10/spring-boot-memory-performance)
+    - [[JAVA Doc](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html)](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html)
+    - [[MySQL Doc](https://dev.mysql.com/doc/refman/8.0/en/memory-use.html)](https://dev.mysql.com/doc/refman/8.0/en/memory-use.html)
+    - [[MongoDB Doc](https://www.mongodb.com/ko-kr/docs/manual/core/wiredtiger/)](https://www.mongodb.com/ko-kr/docs/manual/core/wiredtiger/)
+    - [[Caddy Doc](https://caddyserver.com/docs/architecture)](https://caddyserver.com/docs/architecture)
+    - [[Ubuntu Doc](https://documentation.ubuntu.com/server/reference/installation/system-requirements/)](https://documentation.ubuntu.com/server/reference/installation/system-requirements/)
+    - [[AWS Doc](https://docs.aws.amazon.com/compute-optimizer/latest/ug/rightsizing-preferences.html)](https://docs.aws.amazon.com/compute-optimizer/latest/ug/rightsizing-preferences.html)
 
 
 ### Public Subnet
