@@ -170,26 +170,6 @@ PLanit는 **여행 생성 → AI 일정 생성 → 채팅 → 커뮤니티 공�
 
 ---
 
-<html><head></head><body>
-필드명 | 타입 | 필수 여부 | 설명
--- | -- | -- | --
-loginId | String | 필수 | 사용자 로그인 아이디
-password | String | 필수 | 사용자 비밀번호
-
-</body></html>
-
----
-
-<html><head></head><body>
-필드명 | 설명
--- | --
-accessToken | 이후 인증이 필요한 API 호출 시 사용하는 JWT
-userId | 로그인한 사용자 식별자
-
-</body></html>
-
----
-
 # 설계 근거
 ## 왜 POST 메서드를 사용했는가?
 
