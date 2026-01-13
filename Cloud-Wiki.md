@@ -23,6 +23,8 @@
 
 [3단계 설계 : CD(지속적 배포) 파이프라인 구축](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/Cloud-3%EB%8B%A8%EA%B3%84-%EC%84%A4%EA%B3%84-:-CD(%EC%A7%80%EC%86%8D%EC%A0%81-%EB%B0%B0%ED%8F%AC)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95)
 
+[4단계 설계 : Docker 컨테이너화 배포](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/Cloud-4%EB%8B%A8%EA%B3%84-%EC%84%A4%EA%B3%84-:-Docker-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88%ED%99%94-%EB%B0%B0%ED%8F%AC)
+
 
 ## 트러블 슈팅
 
