@@ -90,7 +90,7 @@ OS (ubuntu) | 450MB | 2GB
 
 ## **🔻 CD 파이프라인 흐름도**
 
-<img width="2816" height="1536" alt="Gemini_Generated_Image_kybdopkybdopkybd" src="https://github.com/user-attachments/assets/71f6824a-0c03-4728-aa36-f149bccb0573" />
+<img width="2816" height="836" alt="Gemini_Generated_Image_kybdopkybdopkybd" src="https://github.com/user-attachments/assets/71f6824a-0c03-4728-aa36-f149bccb0573" />
 
 
 ## **🔻 CD 설계 설명서**
