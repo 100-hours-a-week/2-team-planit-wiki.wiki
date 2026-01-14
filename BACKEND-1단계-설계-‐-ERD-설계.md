@@ -1,5 +1,235 @@
 ERD 설계 링크 : https://www.erdcloud.com/d/NYSvZB9ddrYWwsXyB
 ---
+
+
+# 인덱스 설계
+
+## 1. 인덱스 설계 원칙
+
+인덱스는 아래 **4가지 기준**으로 설정
+
+### 인덱스를 거는 기준
+
+1. **조회 조건에 자주 등장하는 컬럼**
+2. **정렬(order by)에 직접 사용되는 컬럼**
+3. **외래키(FK)로 조인되는 컬럼**
+4. **범위 조건(where created_at >= ?)에 사용되는 컬럼**
+
+### 인덱스를 걸지 않는 기준
+
+- 거의 조회되지 않는 컬럼
+- 수정/삽입이 매우 빈번한 컬럼에 불필요한 인덱스
+- 단독으로 의미 없는 플래그(boolean)
+
+---
+
+## 2. 테이블 인덱스 설계
+
+## users
+
+### 주요 사용 패턴
+
+- 로그인 / 인증
+- 작성자 정보 조인
+- 마이페이지 조회
+
+### 인덱스
+
+```sql
+PRIMARY KEY (id)
+UNIQUE INDEX ux_users_nickname (nickname)
+```
+
+### 이유
+
+- `id`: 모든 관계의 기준
+- `nickname`: 중복 검사 + 프로필 조회 빈도 높음
+
+---
+
+## 📝 posts (게시글)
+
+### 주요 사용 패턴
+
+- 게시글 목록 조회
+- 유형별(board_type) 필터
+- 정렬 (최신순, 랭킹)
+- 작성자 기준 조회
+
+### 인덱스
+
+```sql
+PRIMARY KEY (post_id)
+INDEX idx_posts_board_type_created (board_type, created_at)
+INDEX idx_posts_user_id (user_id)
+
+```
+
+### 이유
+
+- `board_type + created_at`
+    - **게시판별 최신순 조회**
+- `user_id`
+    - 마이페이지 / 작성글 조회
+
+---
+
+## likes / comments
+
+### 주요 사용 패턴
+
+- 특정 게시글의 좋아요/댓글 수 집계
+- 알림 생성
+- 중복 좋아요 방지
+
+### 인덱스
+
+```sql
+PRIMARY KEY (id)
+UNIQUE INDEX ux_likes_post_user (post_id, user_id)
+INDEX idx_comments_post_id (post_id)
+
+```
+
+### 이유
+
+- `(post_id, user_id)`
+    - 중복 좋아요 방지
+- `post_id`
+    - 댓글 수 집계, 상세 조회
+
+---
+
+## notifications (통합 알림)
+
+### 주요 사용 패턴
+
+- 유저별 알림 목록 조회
+- 읽지 않은 알림 필터링
+- 최신순 정렬
+
+### 인덱스
+
+```sql
+PRIMARY KEY (notification_id)
+INDEX idx_notifications_user_created (user_id, created_at)
+INDEX idx_notifications_user_read (user_id, is_read)
+
+```
+
+### 이유
+
+- `(user_id, created_at)`
+    - 알림 페이지 기본 조회 패턴
+- `(user_id, is_read)`
+    - 읽지 않은 알림 카운트
+
+---
+
+## post_ranking_snapshots (랭킹 스냅샷)
+
+### 주요 사용 패턴
+
+- 특정 날짜의 랭킹 조회
+- 정렬 기준: total_score DESC
+
+### 인덱스
+
+```sql
+PRIMARY KEY (snapshot_id)
+UNIQUE INDEX ux_snapshot_date_post (snapshot_date, post_id)
+INDEX idx_snapshot_date_score (snapshot_date, total_score DESC)
+
+```
+
+### 이유
+
+- `(snapshot_date, post_id)`
+    - 하루 1회 스냅샷 보장
+- `(snapshot_date, total_score)`
+    - 랭킹 리스트 빠른 조회
+
+---
+
+## chat_messages
+
+### 주요 사용 패턴
+
+- 채팅방 메시지 조회
+- 최신 메시지 기준 정렬
+- 읽지 않은 메시지 계산
+
+### 인덱스
+
+```sql
+PRIMARY KEY (id)
+INDEX idx_messages_room_created (room_id, created_at)
+
+```
+
+### 이유
+
+- 채팅은 **방 기준 + 시간순 조회**가 99%
+
+---
+
+## chat_participants
+
+### 주요 사용 패턴
+
+- 유저별 채팅방 조회
+- 읽지 않은 메시지 계산
+
+### 인덱스
+
+```sql
+PRIMARY KEY (participants_id)
+INDEX idx_participants_room_user (room_id, group_member_id)
+
+```
+
+### 이유
+
+- 채팅방 참여자 조회
+- 읽음 처리 계산의 기준 테이블
+
+---
+
+## travel / plan / planned_place
+
+### 주요 사용 패턴
+
+- 여행 → 일정 → 장소 계층 조회
+- 일정 결과 페이지 렌더링
+
+### 인덱스
+
+```sql
+PRIMARY KEY (id)
+INDEX idx_plan_travel_id (travel_id)
+INDEX idx_planned_place_plan_order (plan_id, place_order)
+
+```
+
+### 이유
+
+- 여행 단위 조회
+- 일정 내 장소 순서 보장
+
+---
+
+## 4. 결론
+
+조회 패턴이 명확한 컬럼에만 인덱스를 최소한으로 적용하여
+
+쓰기 성능과 복잡도를 해치지 않으면서
+
+**게시글 조회, 알림, 랭킹, 채팅**과 같은 핵심 기능의 성능을 보장하도록 설계하였다.
+
+
+
+---
+
 # 테이블 정의서 Database Table Definition
 
 본 문서는 ERD에 포함된 **테이블**에 대해  
