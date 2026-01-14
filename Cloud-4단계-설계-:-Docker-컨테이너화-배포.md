@@ -55,8 +55,11 @@
 이커머스 (E-commerce) | 25% 이상 | 2회 초과
 
 출처:
+
 [[한국관광데이터랩](https://datalab.visitkorea.or.kr/datalab/portal/nat/getOseaTourForm.do)](https://datalab.visitkorea.or.kr/datalab/portal/nat/getOseaTourForm.do)
+
 [[Adapty blog](https://adapty.io/blog/user-stickiness/?rsid=15c3eacc-024c-4c73-b6c2-0667b4998f61)](https://adapty.io/blog/user-stickiness/?rsid=15c3eacc-024c-4c73-b6c2-0667b4998f61)
+
 
 ### 우선 순위
 
