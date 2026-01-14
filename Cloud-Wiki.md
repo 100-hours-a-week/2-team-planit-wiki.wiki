@@ -40,4 +40,4 @@
 
 ### CI/CD 파이프라인
 
-미정
+GitHub Actions
