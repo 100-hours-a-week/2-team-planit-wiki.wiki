@@ -80,7 +80,7 @@
 <img width="915" height="423" alt="v2 인프라 구조" src="https://github.com/user-attachments/assets/ae0850b1-67fe-495a-ac5b-0192e349bb46" />
 
 ### 구조 변화 필요성
-[v2 인프라 구조 설계](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/v3-%EC%9D%B8%ED%94%84%EB%9D%BC-%EA%B5%AC%EC%A1%B0-%EC%84%A4%EA%B3%84)
+[v2 인프라 구조 설계](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/v2-%EC%9D%B8%ED%94%84%EB%9D%BC-%EA%B5%AC%EC%A1%B0-%EC%84%A4%EA%B3%84)
 
 
 ## 🔻 Docker 도입 필요성
