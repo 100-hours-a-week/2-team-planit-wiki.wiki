@@ -113,7 +113,7 @@
 
 
 ## **🔻 컨테이너 구조 다이어그램**
-<img width="2816" height="836" alt="docker 다이어그램 (수정 전)" src="https://github.com/user-attachments/assets/2d73bdea-e1db-42c3-95fa-2c9f8f34ed13" />
+<img width="2816" height="636" alt="docker 다이어그램 (수정 전)" src="https://github.com/user-attachments/assets/2d73bdea-e1db-42c3-95fa-2c9f8f34ed13" />
 
 
 ## **🔻 Docker 도입 전략 설명서**
