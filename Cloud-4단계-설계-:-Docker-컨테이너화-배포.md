@@ -294,7 +294,7 @@ GitHub Actions 러너는 실행될 때마다 새로운(초기화된) 환경에�
 - 예시 코드
 ```yaml
   name: Build and push
-        uses: docker/build-push-action@v2 # build-push-action 사용
+        uses: docker/build-push-action@v5 # build-push-action 사용
         with:
           context: .
           push: true
