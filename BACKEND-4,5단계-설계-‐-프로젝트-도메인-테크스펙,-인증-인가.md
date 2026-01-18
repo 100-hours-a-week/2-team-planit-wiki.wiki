@@ -72,7 +72,6 @@ Service | 인가(Authorization) + 비즈니스 로직
 Authorization: Bearer {accessToken}
 ```
 
----
 
 ### JWT Payload 설계 (v1~v3 고정)
 
