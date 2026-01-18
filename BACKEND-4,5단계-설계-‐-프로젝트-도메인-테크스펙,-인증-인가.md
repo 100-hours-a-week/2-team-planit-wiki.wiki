@@ -282,6 +282,57 @@ API | Method | 인증 | 인가
 - **Stateless**: 서버 세션 미저장 구조
 
 ---
+<h1>사용자 인증 도메인 (Authentication Domain)</h1>
+<hr>
+<h1><strong>배경 (Background)</strong></h1>
+<p>본 프로젝트는 로그인 기반 서비스로,</p>
+<p>여행 생성·조회·수정·삭제 등 모든 핵심 기능이 <strong>인증된 사용자</strong>를 기준으로 동작한다.</p>
+<p>따라서 사용자 인증 도메인은</p>
+<p>서비스 전반의 <strong>접근 제어 기준점(Single Source of Truth)</strong> 역할을 하며,</p>
+<p>v1에서는 <strong>자체 회원가입 + 로그인 + 사용자 식별</strong> 기능을 안정적으로 제공하는 것을 목표로 한다.</p>
+<hr>
+<h1><strong>설계 및 기술 자료 (Architecture and Technical Documentation)</strong></h1>
+<h2>도메인 책임 (Domain Responsibility)</h2>
+<p>사용자 인증 도메인은 다음 책임을 가진다.</p>
+<ul>
+<li>사용자 계정 생성 및 관리</li>
+<li>로그인 자격 증명 검증</li>
+<li>인증 토큰(JWT) 발급</li>
+<li>요청 사용자 식별 정보 제공</li>
+<li>인증 실패/성공에 대한 명확한 응답</li>
+</ul>
+<blockquote>
+<p>권한 판단(인가)은 인증 도메인이 아닌 **각 비즈니스 도메인(Service)**에서 수행한다.</p>
+</blockquote>
+<hr>
+<h2>데이터 모델 (ERD 기준)</h2>
+<h3>users 테이블</h3>
+
+컬럼 | 타입 | 설명
+-- | -- | --
+id | BIGINT (PK) | 사용자 식별자
+login_id | VARCHAR | 로그인 아이디 (UNIQUE)
+password | VARCHAR | BCrypt 암호화 비밀번호
+nickname | VARCHAR | 사용자 닉네임
+is_deleted | BOOLEAN | 탈퇴 여부 (Soft Delete)
+created_at | DATETIME | 생성 시각
+updated_at | DATETIME | 수정 시각
+
+
+<hr>
+<h2>트랜잭션 설계</h2>
+<ul>
+<li>회원가입은 단일 트랜잭션</li>
+<li>사용자 저장 실패 시 전체 롤백</li>
+<li>로그인은 조회 + 검증만 수행 (트랜잭션 불필요)</li>
+</ul>
+<hr>
+<h2>확장 고려 사항 (설계에 포함)</h2>
+<ul>
+<li>users 테이블 확장으로 OAuth 연동 가능</li>
+</ul>
+<!-- notionvc: c16bac02-2a74-4e71-8f46-f5f8e133f03f -->
+---
 
 <h1>여행 일정 도메인</h1>
 <hr>
