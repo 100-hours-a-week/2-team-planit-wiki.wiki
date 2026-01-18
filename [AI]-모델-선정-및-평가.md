@@ -38,20 +38,11 @@
 JSON
 
 ```
-[
-  {
-    "test_case": { "scenario": "교통 수단 수정", "complexity": "medium" },
-    "user_question": "2일 차 마지막 이동은 'TAXI'로 해.",
-    "sql_query": "UPDATE itinerary_item_transports SET transport = 'TAXI' ...",
-    "query_explanation": "2일 차 마지막 교통편의 수단을 택시로 변경합니다."
-  },
   {
     "test_case": { "scenario": "일정 순서 교환(Case)", "complexity": "advanced" },
-    "user_question": "1일 차랑 3일 차 일정을 서로 바꿔줘.",
+    "user_question": "1일차랑 3일차 일정을 서로 바꿔줘.",
     "sql_query": "UPDATE itinerary_items SET day_index = CASE day_index WHEN 1 ...",
-    "query_explanation": "CASE 문을 사용하여 1일 차와 3일 차의 day_index를 스왑(Swap)합니다."
   }
-]
 ```
 
 
