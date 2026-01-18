@@ -58,75 +58,230 @@ Controller | 요청 라우팅
 Service | 인가(Authorization) + 비즈니스 로직
 
 
+<!-- notionvc: b92818ac-b5cd-460b-bd29-cf6b3024c642 -->
+## 사용자 식별 방식
+
+### 선택 방식
+
+- **JWT Access Token**
+- Stateless 구조 (서버 세션 미사용)
+
+### 토큰 전달 방식
+
+```
+Authorization: Bearer {accessToken}
+```
+
+---
+
+### JWT Payload 설계 (v1~v3 고정)
+
+```json
+{
+  "userId": 1,
+  "iat": 1710000000,
+  "exp": 1710001800
+}
+```
+
+### 설계 근거
+
+- 토큰 크기 최소화
+- 토큰에 권한 정보 포함하지 않음
+    - 권한은 DB 기반 리소스 검증으로 처리
+- Role 단일(USER) 구조와 일치
+<h2>토큰 정책</h2>
+<h3>Access Token 정책 (v1~v3)</h3>
+
+항목 | 정책
+-- | --
+토큰 타입 | JWT
+만료 시간 | 30분
+서명 알고리즘 | HS256
+Secret Key | 서버 환경 변수
+저장 위치(클라이언트) | 메모리 / 스토리지
+재발급 | ❌ (만료 시 재로그인)
+
+
 <hr>
-<h2>보안 설계 (Security)</h2>
-<h3>비밀번호 암호화</h3>
-<ul>
-<li>BCrypt 단방향 해시</li>
-<li>평문 저장/로그 출력 금지</li>
-</ul>
-<hr>
-<h3>HTTPS</h3>
-<ul>
-<li>인증/인가 API는 HTTPS 환경 전제</li>
-<li>토큰 탈취 위험 최소화</li>
-</ul>
-<hr>
-<h3>CSRF</h3>
-<ul>
-<li>Stateless JWT 구조</li>
-<li>서버 세션 미사용 → CSRF 공격 대상 아님</li>
-<li>v1~v3 CSRF 보호 비활성화</li>
-</ul>
-<hr>
-<h3>로그 보안 정책</h3>
-<ul>
-<li>Authorization 헤더 로그 출력 금지</li>
-<li>password, token 마스킹 처리</li>
-</ul>
-<hr>
-<h2>인증/인가 시퀀스 (구현 기준)</h2>
-<h3>로그인</h3>
+<h3>토큰 검증 세부 로직</h3>
 <ol>
-<li>Client → <code>/auth/login</code></li>
-<li>ID/PW 검증</li>
-<li>Access Token 발급</li>
-<li>Client 저장</li>
+<li>Authorization 헤더 존재 여부 확인</li>
+<li>Bearer 형식 검증</li>
+<li>JWT 서명 검증</li>
+<li>만료 시간(exp) 검증</li>
+<li>userId Claim 추출</li>
 </ol>
-<h3>보호 API 호출</h3>
-<ol>
-<li>Client → Authorization 헤더 포함 요청</li>
-<li>JwtAuthenticationFilter 검증</li>
-<li>SecurityContext 설정</li>
-<li>Service 인가 검증</li>
-<li>정상 처리 / 403 반환</li>
-</ol>
-<hr>
-<h2><strong>사용 기술</strong></h2>
+<pre><code>실패 시 즉시 401 Unauthorized 반환
+</code></pre>
+<!-- notionvc: 24400051-d9ec-488e-94ac-a2965c42fb66 -->
+### Refresh Token 미사용 정책 (v1~v3)
+
+### 명시적 제외 이유
+
+- 토큰 저장/회전/무효화 로직 불필요
+- 서버 상태 관리 비용 제거
+- 인증 흐름 단순화로 유지보수성 향상
+- 초기~중기 서비스 트래픽 규모에서 충분한 보안 수준 확보
+
+### UX 영향
+
+- Access Token 만료 시 재로그인 필요
+- v1~v3 범위에서는 허용 가능한 UX 비용으로 판단
+
+> Refresh Token은 이후 검토 대상
+>
+<h2>인가 정책</h2>
+<h2>Role 설계 (v1~v3)</h2>
+
+Role | 설명
+-- | --
+USER | 일반 사용자
+
+
 <ul>
-<li>Spring Boot 3.x</li>
-<li>Spring Security</li>
-<li>JWT (jjwt)</li>
-<li>BCrypt Password Encoder</li>
-<li>MySQL</li>
+<li>Role은 인증 성공 시 자동 부여</li>
+<li>Role 기반 분기보다 <strong>리소스 접근 검증 중심 설계</strong></li>
+</ul>
+<!-- notionvc: 40de421b-b012-4ce4-a542-f0e641835fef -->
+<h2>Permission 설계 원칙</h2>
+<h3>1) 인증 기반 접근 제어</h3>
+
+API | 인증
+-- | --
+회원가입 | X
+로그인 | X
+여행/일정 API | O
+
+
+<hr>
+<!-- notionvc: d3877fca-6a78-43fc-818c-c5e37495655f -->
+<h3>2) 리소스 접근 권한 검증</h3>
+<hr>
+<ul>
+<li>여행(trip), 일정(itinerary)은 <strong>소유/소속 기반 인가</strong></li>
+</ul>
+<pre><code class="language-java">validateTripAccess(userId, tripId)
+</code></pre>
+<h3>검증 기준</h3>
+<ul>
+<li>사용자가 해당 trip의 생성자이거나</li>
+<li>사용자가 해당 trip이 속한 group의 멤버</li>
 </ul>
 <hr>
-<h1><strong>이외 고려사항들</strong></h1>
-<ul>
-<li>Access Token 단일 구조로 서버 무상태성 유지</li>
-<li>토큰 만료 시간은 운영 중 조정 가능</li>
-<li>Refresh Token 도입 시 전체 인증 아키텍처 재설계 필요</li>
-</ul>
-<hr>
-<h1><strong>용어 정의</strong></h1>
-<ul>
-<li><strong>Authentication</strong>: 사용자 식별</li>
-<li><strong>Authorization</strong>: 리소스 접근 제어</li>
-<li><strong>JWT</strong>: JSON Web Token</li>
-<li><strong>Stateless</strong>: 서버 세션 미저장 구조</li>
-</ul>
-<hr>
-<!-- notionvc: 7a30e9db-79e4-45e4-9788-0a5b190f93e8 -->
+<h3>상태 코드 정책</h3>
+
+상황 | 상태 코드
+-- | --
+토큰 없음/위조/만료 | 401
+인증은 성공, 권한 없음 | 403
+리소스 없음 | 404
+
+
+<!-- notionvc: 6e96e4b1-b25d-4dbd-abf6-0b49f02a9e09 -->
+## 인가 처리 위치 상세
+
+### Filter 계층
+
+- 인증만 처리
+- 권한 판단 ❌
+
+### Service 계층
+
+- 리소스 접근 검증
+- 도메인 규칙 반영
+
+```java
+public void validateTripAccess(Long userId, Long tripId) {
+    // trip 존재 여부
+    // 사용자 소유/소속 여부
+}
+```
+<h2>API별 인증/인가 적용</h2>
+
+API | Method | 인증 | 인가
+-- | -- | -- | --
+/users/signup | POST | X | X
+/auth/login | POST | X | X
+/trips | POST | O | USER
+/trips/{id} | GET | O | 소유/소속
+/trips/{id} | DELETE | O | 소유/소속
+/itineraries | GET | O | 소유/소속
+
+
+<!-- notionvc: f2eb93e5-00e0-4d59-a68d-8d4fbea41f1b -->
+## 보안 설계 (Security)
+
+### 비밀번호 암호화
+
+- BCrypt 단방향 해시
+- 평문 저장/로그 출력 금지
+
+---
+
+### HTTPS
+
+- 인증/인가 API는 HTTPS 환경 전제
+- 토큰 탈취 위험 최소화
+
+---
+
+### CSRF
+
+- Stateless JWT 구조
+- 서버 세션 미사용 → CSRF 공격 대상 아님
+- v1~v3 CSRF 보호 비활성화
+
+---
+
+### 로그 보안 정책
+
+- Authorization 헤더 로그 출력 금지
+- password, token 마스킹 처리
+---
+## 인증/인가 시퀀스 (구현 기준)
+
+### 로그인
+
+1. Client → `/auth/login`
+2. ID/PW 검증
+3. Access Token 발급
+4. Client 저장
+
+### 보호 API 호출
+
+1. Client → Authorization 헤더 포함 요청
+2. JwtAuthenticationFilter 검증
+3. SecurityContext 설정
+4. Service 인가 검증
+5. 정상 처리 / 403 반환
+
+---
+
+## **사용 기술**
+
+- Spring Boot 3.x
+- Spring Security
+- JWT (jjwt)
+- BCrypt Password Encoder
+- MySQL
+
+# **이외 고려사항들**
+
+- Access Token 단일 구조로 서버 무상태성 유지
+- 토큰 만료 시간은 운영 중 조정 가능
+- Refresh Token 도입 시 전체 인증 아키텍처 재설계 필요
+
+---
+
+# **용어 정의**
+
+- **Authentication**: 사용자 식별
+- **Authorization**: 리소스 접근 제어
+- **JWT**: JSON Web Token
+- **Stateless**: 서버 세션 미저장 구조
+
+---
 
 <h1>여행 일정 도메인</h1>
 <hr>
