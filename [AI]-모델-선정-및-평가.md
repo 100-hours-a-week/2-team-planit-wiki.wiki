@@ -172,7 +172,7 @@ $$\text{Total Score} = (A \times 0.6) + (P \times 0.3) + (R \times 0.1)$$
         
 2. **프롬프트 최적화 미비 (Prompt Sensitivity):**
     
-    - `namu`나 `sqlcoder` 계열 모델들은 해당 모델이 선호하는 특정 프롬프트 구조(Instruction Format)가 있으나, 이번 테스트에서는 공통된 범용 프롬프트를 적용했습니다. 이로 인해 모델의 잠재 성능이 충분히 발휘되지 못하고 실행 오류(Execution Error)나 환각(Hallucination)이 발생했습니다.
+    - `namu`나 `sqlcoder` 계열 모델들은 해당 모델이 선호하는 특정 프롬프트 구조(Instruction Format)가 있으나, 이번 테스트에서는 공통된 범용 프롬프트를 적용했습니다. 이로 인해 모델의 잠재 성능이 충분히 발휘되지 못하고 단어 반복과 환각이 발생했습니다.
         
 3. **복잡한 로직 처리 실패:**
     
