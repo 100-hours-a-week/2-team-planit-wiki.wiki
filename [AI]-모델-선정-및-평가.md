@@ -14,9 +14,7 @@
 정확한 모델 성능 측정을 위해 고성능 컴퓨팅 환경과 실제 서비스와 동일한 DB 버전을 사용하여 테스트를 수행하였습니다.
 
 - **Database:** **MySQL 8.4.7**
-    
-- **GPU:** NVIDIA RTX A6000 x 4 (Multi-GPU)
-    
+
 - **Batch Size:** 16
     
 - **Total Test Cases:** 100
