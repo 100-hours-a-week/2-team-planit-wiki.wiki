@@ -1,180 +1,125 @@
 <h1>인증/인가 설계</h1>
 <hr>
 <h1><strong>배경</strong></h1>
-<p>본 프로젝트의 핵심 기능(여행 생성/조회/수정/삭제, 일정 조회/수정 등)은 모두 <strong>인증된 사용자</strong>를 기준으로 동작한다.</p>
-<p>따라서 v1에서는 서버 확장성과 구현 단순성을 동시에 확보하기 위해 <strong>JWT 기반 Stateless 인증/인가</strong>를 적용한다.</p>
+<p>본 프로젝트의 모든 핵심 기능은 <strong>인증된 사용자</strong>를 기준으로 동작한다.</p>
+<p>따라서 인증/인가 도메인은 시스템 전반의 <strong>접근 제어 기준점</strong>이 된다.</p>
+<p>v1부터 v3까지는</p>
+<ul>
+<li>구현 복잡도를 낮추고</li>
+<li>인증 흐름을 단순화하며</li>
+<li>Stateless 서버 구조를 유지하기 위해</li>
+</ul>
+<p><strong>JWT Access Token 단일 인증 방식</strong>을 사용한다.</p>
+<p>Refresh Token은 <strong>v3까지 사용하지 않는다</strong>.</p>
 <hr>
 <h1><strong>목표가 아닌 것</strong></h1>
 <ul>
 <li>소셜 로그인(OAuth)</li>
-<li>Refresh Token 및 토큰 재발급(rotate) 정책</li>
-<li>다중 디바이스 로그인/세션 관리</li>
-<li>관리자(Admin) 역할 및 세분화된 권한(ACL) 모델</li>
-<li>SSO, 2FA, 리스크 기반 인증 등 고급 인증 체계</li>
+<li>Refresh Token / Token Rotate / Token 재발급</li>
+<li>다중 디바이스 로그인 관리</li>
+<li>관리자(Admin) 및 ACL 기반 권한 모델</li>
+<li>SSO, 2FA, 고급 인증 정책</li>
 </ul>
 <blockquote>
-<p>v1은 “기본 로그인 + API 접근 제어”에 집중하고, 위 기능은 v2 이후로 확장한다.</p>
+<p>v1~v3은 “Access Token 기반 인증 + 리소스 접근 제어”에 집중한다.</p>
 </blockquote>
 <hr>
 <h1><strong>설계 및 기술 자료</strong></h1>
-<h2>1) 사용자 식별 방식</h2>
-<h3>선택 방식</h3>
-<ul>
-<li><strong>JWT Access Token 기반 인증</strong></li>
-<li><strong>Stateless</strong>: 서버는 세션 상태를 저장하지 않음</li>
-<li>모든 보호 API는 Authorization 헤더로 토큰 전달</li>
-</ul>
-<h3>토큰 전달 방식</h3>
-<pre><code>Authorization: Bearer {accessToken}
-
+<h2>인증/인가 아키텍처 개요</h2>
+<h3>전체 흐름 구조</h3>
+<pre><code>Client
+ └─ Authorization: Bearer {JWT}
+        ↓
+Spring Security Filter Chain
+ ├─ JwtAuthenticationFilter
+ │    ├─ Authorization Header 파싱
+ │    ├─ JWT 서명 검증
+ │    ├─ 만료(exp) 검증
+ │    └─ SecurityContext 인증 객체 저장
+ ↓
+Controller
+ ↓
+Service
+ ├─ 비즈니스 로직
+ └─ 리소스 접근 권한 검증
 </code></pre>
-<h3>선택 근거</h3>
-<ul>
-<li>세션 스토리지 없이도 사용자 식별이 가능하여 <strong>수평 확장에 유리</strong></li>
-<li>모바일/웹 클라이언트에서 공통 방식으로 적용 가능</li>
-<li>Spring Security Filter에서 인증을 일괄 처리하여 <strong>Controller/Service 로직 단순화</strong></li>
-</ul>
-<hr>
-<h2>2) 토큰 정책</h2>
-<h3>Access Token</h3>
+<h3>책임 분리 원칙</h3>
 
-항목 | 정책(v1)
+계층 | 책임
 -- | --
-포맷 | JWT
-만료 시간 | 30분 (운영/테스트 환경에서 조정 가능)
-서명 알고리즘 | HS256 (서버 Secret Key)
-포함 클레임 | userId(필수), iat, exp
-저장 위치(클라) | 메모리/스토리지(클라이언트 정책)
-재발급 | v1에서는 만료 시 재로그인
+Filter | 인증(Authentication)
+Controller | 요청 라우팅
+Service | 인가(Authorization) + 비즈니스 로직
 
 
-<ul>
-<li>v1에서는 단일 Role만 운영한다.</li>
-<li>“관리자/운영자” 권한 모델은 v2 이후로 분리한다.</li>
-</ul>
 <hr>
-<h2>권한(Permission) 원칙 (v1)</h2>
-<h3>1) 인증 기반 접근 제어</h3>
-<ul>
-<li>보호 API는 기본적으로 <strong>인증된 사용자만 접근 가능</strong></li>
-<li>예외(공개 API)
-<ul>
-<li>회원가입</li>
-<li>로그인</li>
-</ul>
-</li>
-</ul>
-<h3>2) 리소스 소유자/소속 기반 인가</h3>
-<ul>
-<li><strong>여행(trip) 및 일정(itinerary) 관련 API</strong>
-<ul>
-<li>요청 사용자가 해당 trip에 접근 가능한지 확인</li>
-<li>기준(예시):
-<ul>
-<li>사용자가 해당 trip의 생성자이거나</li>
-<li>사용자가 해당 trip이 속한 group의 멤버</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-<h3>3) 상태 코드 정책</h3>
-<ul>
-<li><strong>401 Unauthorized</strong>: 인증 실패(토큰 없음/만료/위조)</li>
-<li><strong>403 Forbidden</strong>: 인증은 되었지만 권한 없음(그룹 미가입/소유자 아님 등)</li>
-<li><strong>404 Not Found</strong>: 리소스 자체가 없음(tripId 없음 등)</li>
-</ul>
-<hr>
-<h2>인가 처리 위치</h2>
-<h3>Filter (Spring Security)</h3>
-<ul>
-<li>JWT 검증 성공 시 <code>SecurityContext</code>에 인증 객체 설정</li>
-<li>인증 실패는 컨트롤러 진입 전 401로 처리</li>
-</ul>
-<h3>Service Layer</h3>
-<ul>
-<li>리소스 접근 권한 검증(예: trip 접근 가능 여부, 삭제 가능 여부)</li>
-<li>비즈니스 정책이므로 Service에서 명확히 관리</li>
-</ul>
-<hr>
-<h2>4) 보안 설계 (Security)</h2>
+<h2>7️⃣ 보안 설계 (Security)</h2>
 <h3>비밀번호 암호화</h3>
 <ul>
-<li><strong>BCrypt</strong> 사용 (단방향 해시)</li>
-<li>저장 시 평문 비밀번호 저장 금지</li>
-<li>로그인 시 BCrypt match로 검증</li>
-</ul>
-<h3>HTTPS</h3>
-<ul>
-<li>인증/인가 관련 API는 <strong>HTTPS 환경 전제</strong></li>
-<li>토큰 탈취 위험 감소</li>
-</ul>
-<h3>CSRF</h3>
-<ul>
-<li>JWT 기반 Stateless 구조로 서버 세션을 사용하지 않으므로
-<ul>
-<li>기본적으로 CSRF 방어 대상이 되는 세션 인증 구조가 아님</li>
-</ul>
-</li>
-<li>v1 정책
-<ul>
-<li>CSRF 보호는 비활성화(Stateless API 서버 기준)</li>
-</ul>
-</li>
-</ul>
-<h3>민감 정보 로그 정책</h3>
-<ul>
-<li>Authorization 헤더 / password는 로그에 남기지 않음</li>
-<li>예외 발생 시에도 민감 값 마스킹 처리</li>
+<li>BCrypt 단방향 해시</li>
+<li>평문 저장/로그 출력 금지</li>
 </ul>
 <hr>
-<h2>인증/인가 흐름 요약 (v1)</h2>
+<h3>HTTPS</h3>
+<ul>
+<li>인증/인가 API는 HTTPS 환경 전제</li>
+<li>토큰 탈취 위험 최소화</li>
+</ul>
+<hr>
+<h3>CSRF</h3>
+<ul>
+<li>Stateless JWT 구조</li>
+<li>서버 세션 미사용 → CSRF 공격 대상 아님</li>
+<li>v1~v3 CSRF 보호 비활성화</li>
+</ul>
+<hr>
+<h3>로그 보안 정책</h3>
+<ul>
+<li>Authorization 헤더 로그 출력 금지</li>
+<li>password, token 마스킹 처리</li>
+</ul>
+<hr>
+<h2>인증/인가 시퀀스 (구현 기준)</h2>
+<h3>로그인</h3>
 <ol>
-<li>사용자가 <code>/auth/login</code>으로 로그인 요청</li>
-<li>서버가 자격 증명 검증 후 accessToken 발급</li>
-<li>클라이언트는 이후 요청마다 <code>Authorization: Bearer {token}</code> 포함</li>
-<li>Security Filter가 토큰 검증 후 userId를 SecurityContext에 세팅</li>
-<li>Service에서 리소스 접근 권한(소속/소유) 검증 후 처리</li>
+<li>Client → <code>/auth/login</code></li>
+<li>ID/PW 검증</li>
+<li>Access Token 발급</li>
+<li>Client 저장</li>
+</ol>
+<h3>보호 API 호출</h3>
+<ol>
+<li>Client → Authorization 헤더 포함 요청</li>
+<li>JwtAuthenticationFilter 검증</li>
+<li>SecurityContext 설정</li>
+<li>Service 인가 검증</li>
+<li>정상 처리 / 403 반환</li>
 </ol>
 <hr>
 <h2><strong>사용 기술</strong></h2>
 <ul>
 <li>Spring Boot 3.x</li>
 <li>Spring Security</li>
-<li>JWT 라이브러리 (예: jjwt 등)</li>
+<li>JWT (jjwt)</li>
 <li>BCrypt Password Encoder</li>
-<li>MySQL (users 및 권한 검증용 관계 데이터)</li>
+<li>MySQL</li>
 </ul>
 <hr>
 <h1><strong>이외 고려사항들</strong></h1>
 <ul>
-<li>*토큰 만료 시간(30분)**은 보안/UX 트레이드오프이며 운영 중 조정 가능</li>
-<li>Refresh Token을 생략하므로 만료 시 재로그인이 필요 (UX 영향 명시)</li>
-<li>권한 검증 로직은 Service에서 공통 메서드로 추출하여 중복 방지</li>
-<li>(확장) Refresh Token 도입 시
-<ul>
-<li>탈취 대응(rotate/blacklist)</li>
-<li>Cookie 기반 보안 정책(SameSite/HttpOnly/Secure)</li>
-<li>CSRF 방어 재검토 필요</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h1><strong>함께 논의하고 싶은 내용</strong></h1>
-<ul>
-<li>로그아웃 기능을 v2에서 토큰 무효화(blacklist)로 처리할지 여부</li>
+<li>Access Token 단일 구조로 서버 무상태성 유지</li>
+<li>토큰 만료 시간은 운영 중 조정 가능</li>
+<li>Refresh Token 도입 시 전체 인증 아키텍처 재설계 필요</li>
 </ul>
 <hr>
 <h1><strong>용어 정의</strong></h1>
 <ul>
-<li><strong>Authentication(인증)</strong>: 사용자가 누구인지 확인하는 과정(로그인/토큰 검증)</li>
-<li><strong>Authorization(인가)</strong>: 인증된 사용자가 특정 리소스에 접근 가능한지 판단하는 과정</li>
-<li><strong>Access Token</strong>: 사용자 인증을 증명하는 JWT</li>
-<li><strong>Stateless</strong>: 서버가 세션 상태를 저장하지 않는 구조</li>
-<li><strong>401 Unauthorized</strong>: 인증 실패</li>
-<li><strong>403 Forbidden</strong>: 권한 부족(인가 실패)</li>
+<li><strong>Authentication</strong>: 사용자 식별</li>
+<li><strong>Authorization</strong>: 리소스 접근 제어</li>
+<li><strong>JWT</strong>: JSON Web Token</li>
+<li><strong>Stateless</strong>: 서버 세션 미저장 구조</li>
 </ul>
-<!-- notionvc: 7a62172d-bd6d-4c89-aa89-1fabed8bb7d6 -->
+<!-- notionvc: d22ea2d1-7213-437b-81a0-45ff4672b53e -->
 
 <h1>여행 일정 도메인</h1>
 <hr>
