@@ -15,8 +15,6 @@
 
 - **Database:** **MySQL 8.4.7**
     
-- **GPU:** NVIDIA RTX A6000 x 4 (Multi-GPU)
-    
 - **Batch Size:** 16
     
 - **Total Test Cases:** 100
