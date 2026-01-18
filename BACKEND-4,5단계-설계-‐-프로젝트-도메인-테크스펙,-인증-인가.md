@@ -53,7 +53,7 @@ Service | 인가(Authorization) + 비즈니스 로직
 
 
 <hr>
-<h2>7️⃣ 보안 설계 (Security)</h2>
+<h2>보안 설계 (Security)</h2>
 <h3>비밀번호 암호화</h3>
 <ul>
 <li>BCrypt 단방향 해시</li>
@@ -119,7 +119,7 @@ Service | 인가(Authorization) + 비즈니스 로직
 <li><strong>JWT</strong>: JSON Web Token</li>
 <li><strong>Stateless</strong>: 서버 세션 미저장 구조</li>
 </ul>
-<!-- notionvc: d22ea2d1-7213-437b-81a0-45ff4672b53e -->
+<!-- notionvc: 92591813-6791-4416-b4eb-d272df8ae4d2 -->
 
 <h1>여행 일정 도메인</h1>
 <hr>
