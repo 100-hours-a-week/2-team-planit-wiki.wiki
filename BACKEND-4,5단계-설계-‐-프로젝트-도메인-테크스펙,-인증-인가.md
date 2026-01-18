@@ -1,29 +1,35 @@
-<h1>인증/인가 설계</h1>
-<hr>
-<h1><strong>배경</strong></h1>
-<p>본 프로젝트의 모든 핵심 기능은 <strong>인증된 사용자</strong>를 기준으로 동작한다.</p>
-<p>따라서 인증/인가 도메인은 시스템 전반의 <strong>접근 제어 기준점</strong>이 된다.</p>
-<p>v1부터 v3까지는</p>
-<ul>
-<li>구현 복잡도를 낮추고</li>
-<li>인증 흐름을 단순화하며</li>
-<li>Stateless 서버 구조를 유지하기 위해</li>
-</ul>
-<p><strong>JWT Access Token 단일 인증 방식</strong>을 사용한다.</p>
-<p>Refresh Token은 <strong>v3까지 사용하지 않는다</strong>.</p>
-<hr>
-<h1><strong>목표가 아닌 것</strong></h1>
-<ul>
-<li>소셜 로그인(OAuth)</li>
-<li>Refresh Token / Token Rotate / Token 재발급</li>
-<li>다중 디바이스 로그인 관리</li>
-<li>관리자(Admin) 및 ACL 기반 권한 모델</li>
-<li>SSO, 2FA, 고급 인증 정책</li>
-</ul>
-<blockquote>
-<p>v1~v3은 “Access Token 기반 인증 + 리소스 접근 제어”에 집중한다.</p>
-</blockquote>
-<hr>
+# 인증/인가 설계
+
+---
+
+# **배경**
+
+본 프로젝트의 모든 핵심 기능은 **인증된 사용자**를 기준으로 동작한다.
+
+따라서 인증/인가 도메인은 시스템 전반의 **접근 제어 기준점**이 된다.
+
+v1부터 v3까지는
+
+- 구현 복잡도를 낮추고
+- 인증 흐름을 단순화하며
+- Stateless 서버 구조를 유지하기 위해
+
+**JWT Access Token 단일 인증 방식**을 사용한다.
+
+Refresh Token은 **v3까지 사용하지 않는다**.
+
+---
+
+# **목표가 아닌 것**
+
+- 소셜 로그인(OAuth)
+- Refresh Token / Token Rotate / Token 재발급
+- 다중 디바이스 로그인 관리
+- 관리자(Admin) 및 ACL 기반 권한 모델
+- SSO, 2FA, 고급 인증 정책
+
+> v1~v3은 “Access Token 기반 인증 + 리소스 접근 제어”에 집중한다.
+>
 <h1><strong>설계 및 기술 자료</strong></h1>
 <h2>인증/인가 아키텍처 개요</h2>
 <h3>전체 흐름 구조</h3>
@@ -119,7 +125,8 @@ Service | 인가(Authorization) + 비즈니스 로직
 <li><strong>JWT</strong>: JSON Web Token</li>
 <li><strong>Stateless</strong>: 서버 세션 미저장 구조</li>
 </ul>
-<!-- notionvc: 92591813-6791-4416-b4eb-d272df8ae4d2 -->
+<hr>
+<!-- notionvc: 7a30e9db-79e4-45e4-9788-0a5b190f93e8 -->
 
 <h1>여행 일정 도메인</h1>
 <hr>
