@@ -137,7 +137,7 @@
 <li>Service에서 리소스 접근 권한(소속/소유) 검증 후 처리</li>
 </ol>
 <hr>
-<h2><strong>사용 기술 (Optional)</strong></h2>
+<h2><strong>사용 기술</strong></h2>
 <ul>
 <li>Spring Boot 3.x</li>
 <li>Spring Security</li>
@@ -146,7 +146,7 @@
 <li>MySQL (users 및 권한 검증용 관계 데이터)</li>
 </ul>
 <hr>
-<h1><strong>이외 고려사항들 (Other Considerations) (Optional)</strong></h1>
+<h1><strong>이외 고려사항들</strong></h1>
 <ul>
 <li>*토큰 만료 시간(30분)**은 보안/UX 트레이드오프이며 운영 중 조정 가능</li>
 <li>Refresh Token을 생략하므로 만료 시 재로그인이 필요 (UX 영향 명시)</li>
