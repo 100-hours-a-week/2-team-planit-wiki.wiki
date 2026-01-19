@@ -362,12 +362,13 @@ ALB + S3 + CF | 상 | 상 | 유료 (사용량 기반)
 ### CloudWatch + SNS
 
 - 서비스 검증 단계에서 어느 시점에 서비스가 다운되는지에 대한 정보가 필요하고, 서비스가 다운되었을 때 자동으로 복구시켜주는 기능이 없기 때문에 이를 알릴 수 있는 도구가 필요하다
-- CloudWatch에서 ALB의 TargetGroup 지표(UnHealthyHostCount)를 활용하여 unhealthy 상태에 대한 알람 구성
-- 알람 발생 시 SNS Topic을 통해 Email 알림 전송한다
+- CloudWatch Agent를 통해 Caddy 및 애플리케이션 로그를 수집하고, 특정 에러 키워드(502, ERROR 등)에 대한 지표 필터를 설정한다
+- CloudWatch Alarm 및 SNS 알림을 연결해 email 알림 전송한다
 - 비용
     - CloudWatch
+        - 지표 필터는 무료
         - 한달 기준 하나의 알람 당 0.1달러
-        - 총 사용 알람 2개 (웹서버, 웹애플리케이션서버)
+        - 로그 수집량(GB당 약 0.50달러)
     - SNS Topic
         - 비용
             - 매월 이메일 1,000건 무료, 100,000 알림 당 2달러
