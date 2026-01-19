@@ -29,7 +29,7 @@
 
 ## 배포 과정
 
-[v1 - 기반 구축 및 VM 배포]()
+[v1 - 기반 구축 및 VM 배포](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/v1-%E2%80%90-%EA%B8%B0%EB%B0%98-%EA%B5%AC%EC%B6%95-%EB%B0%8F-VM-%EB%B0%B0%ED%8F%AC)
 
 ## 트러블 슈팅
 
