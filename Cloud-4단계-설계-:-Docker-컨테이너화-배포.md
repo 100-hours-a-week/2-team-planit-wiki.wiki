@@ -28,7 +28,7 @@
 - 기술 스택
     - 클라우드 서비스: AWS
     - 형상 관리 도구: Github, CI/CD 도구: GitHub Actions
-    - Frontend: Express.js
+    - Frontend: React
     - Backend: Spring Boot
     - DB: MySQL, MongoDB
     - AI: Open API, Prompt Engineering
