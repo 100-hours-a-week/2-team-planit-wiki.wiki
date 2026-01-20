@@ -243,5 +243,12 @@ sudo timedatectl set-timezone Asia/Seoul
 ```
 
 
-## 메모리 사용량
+## 자원 사용량
 <img width="643" height="457" alt="스크린샷 2026-01-20 오후 8 44 52" src="https://github.com/user-attachments/assets/34138008-5058-4ce8-82ff-806b2fedda12" />
+
+- CPU
+    - 애플리케이션이 사용하는 비중 0.2%
+- 메모리
+    - 총 메모리: 약 4GB
+    - 점유 메모리: 약 1GB
+    - 여유 메모리: 2.8GB
