@@ -65,9 +65,9 @@
 ### CloudFront 적용
 - ACM 인증서 발급
 <img width="671" height="335" alt="스크린샷 2026-01-20 오후 7 28 44" src="https://github.com/user-attachments/assets/dd19efc8-ceeb-4d31-a5a1-ebf731dce094" />
-- Clou
+
+- CloudFront 적용
 <img width="1393" height="475" alt="스크린샷 2026-01-20 오후 4 49 39" src="https://github.com/user-attachments/assets/067849ba-9b92-475c-8c10-5030d9360dd4" />
-dFront 적용
 
 
 ## 2. RunPod 초기 인프라 구축
@@ -130,6 +130,7 @@ certificate obtained successfully → https 적용 완료 확인
 
 - 업로드 결과 확인
 <img width="1459" height="839" alt="스크린샷 2026-01-20 오후 7 23 49" src="https://github.com/user-attachments/assets/496d2765-9747-4b09-92f0-5471c3b7948c" />
+
 index.html가 도메인에 올바르게 업로드된 화면
 
 
@@ -170,6 +171,7 @@ curl -I https://planit-ai.store/api/health
 ```
 
 <img width="611" height="163" alt="스크린샷 2026-01-20 오후 8 25 40" src="https://github.com/user-attachments/assets/985220d9-132c-43aa-87f3-3b79457fb132" />
+
 WAS health check 완료 화면
 
 ### AI
@@ -206,9 +208,6 @@ pip install planit_agent-0.1.0-py3-none-any.whl
 nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 > ~/ai.log 2>&1 &
 ```
 
-- 메모리 사용량
-
-
 ### DB
 
 - MySQL
@@ -242,3 +241,7 @@ EXIT;
 ```bash
 sudo timedatectl set-timezone Asia/Seoul
 ```
+
+
+## 메모리 사용량
+<img width="643" height="457" alt="스크린샷 2026-01-20 오후 8 44 52" src="https://github.com/user-attachments/assets/34138008-5058-4ce8-82ff-806b2fedda12" />
