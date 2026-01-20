@@ -1,10 +1,10 @@
 핵심 목표: 가상머신(VM) 환경에서의 수동/자동 배포 흐름 이해 및 기초 인프라 자동화하기
 
-# 빅뱅 배포 구현 (VM 환경에서의 애플리케이션 실행)
+# 1. 빅뱅 배포 구현 (VM 환경에서의 애플리케이션 실행)
 
 ## 1. AWS 초기 인프라 구축
 
-### 1. IAM 권한 설정
+### IAM 권한 설정
 
 - 클라우드
     - AdministratorAccess 부여
@@ -12,13 +12,13 @@
 - 백엔드, AI
     - ReadOnlyAccess 부여
 
-### 2. 네트워크 (VPC)
+### 네트워크 (VPC)
 
 - VPC 구성
     - Public Subnet 1개
     - Internet Gateway 연결, 라우팅 테이블 연결
 
-### 3. 보안 그룹
+### 보안 그룹
 
 - 인바운드 규칙 
   - SSH(22): ip 기반 제한
@@ -27,7 +27,7 @@
 
 <img width="1499" height="416" alt="스크린샷 2026-01-19 오후 7 14 26" src="https://github.com/user-attachments/assets/f5d51fd0-5d28-48c2-940a-63e06537d333" />
 
-### 4. 인스턴스 생성
+### 인스턴스 생성
 
 - 인스턴스 타입: **t4g.medium**
 - 스토리지: **SSD 30GB**
@@ -47,7 +47,7 @@
         - **RAM 24GB** : 약 **58.5원**
 
 
-## 2. 도메인 및 접속 설정
+## 3. 도메인 및 접속 설정
 
 ### 도메인 구입
 
@@ -93,7 +93,7 @@ planit-ai.store {
 단일 인스턴스이므로 WAS가 동일한 인스턴스에 띄워진다. → localhost:8080
 certificate obtained successfully → https 적용 완료 확인
 
-## 3. 서버 환경 구축
+## 4. 서버 환경 구축
 
 ### WAS
 
