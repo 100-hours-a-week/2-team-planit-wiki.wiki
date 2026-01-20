@@ -2,15 +2,39 @@
 
 # 1. 빅뱅 배포 구현 (VM 환경에서의 애플리케이션 실행)
 
-## 1. AWS 초기 인프라 구축
+## AWS 초기 인프라 구축
 
 ### IAM 권한 설정
 
-- 클라우드
-    - AdministratorAccess 부여
+대상 | 목적 | 부여 권한(Managed Policy) | 비고
+-- | -- | -- | --
+클라우드 팀 | 인프라 생성/변경/운영 | AmazonEC2FullAccess, AmazonVPCFullAccess, CloudWatchFullAccess, AmazonS3FullAccess | 서비스 운영 전반 담당
+클라우드 팀 | 비용/청구 정보 조회 | AWSBillingReadOnlyAccess | Billing 콘솔 접근은 별도 계정 설정 필요
+백엔드/AI 팀 | 리소스 조회(모니터링/트러블슈팅) | ReadOnlyAccess | 변경/삭제 불가
+서버 | 애플리케이션의 S3 데이터 접근 | (커스텀 정책) s3:PutObject, s3:GetObject, s3:DeleteObject | 버킷/경로(prefix) 단위로 제한
 
-- 백엔드, AI
-    - ReadOnlyAccess 부여
+- **클라우드 팀 권한**
+    1. **서비스 제어 권한:** 클라우드 팀은 인프라 운영 주체로서 EC2/VPC/모니터링/S3 구성을 직접 관리한다.
+        - AmazonEC2FullAccess
+            - EC2 인스턴스 및 관련 리소스(보안그룹, EBS 등) 생성/수정/삭제
+        - AmazonVPCFullAccess
+            - VPC, Subnet, Route Table, NACL, IGW/NAT 등 네트워크 구성 관리
+        - CloudWatchFullAccess
+            - 로그/메트릭/알람/대시보드 생성 및 운영
+        - AmazonS3FullAccess
+            - S3 버킷 및 오브젝트(업로드/다운로드/삭제)와 버킷 설정(정책, CORS, Lifecycle 등) 관리
+    2. **비용 정보 조회 권한:** 클라우드 팀은 비용 추적 및 리소스 비용 관리 목적으로 Billing 조회 권한을 가진다.
+        - AWSBillingReadOnlyAccess
+            - 비용/청구 관련 조회 기능 접근(읽기 전용)
+- **백엔드/AI 팀(사람 계정) 권한:** 백엔드/AI 팀은 운영 리소스를 **조회**하여 상태 확인 및 원인 분석을 수행하되, 인프라 변경은 클라우드 팀을 통해 진행한다.
+    - ReadOnlyAccess
+        - 대부분 AWS 서비스의 리소스 조회(Get/List/Describe) 권한
+        - 생성/수정/삭제 권한은 포함하지 않음
+- **서버(Role) S3 접근 권한(애플리케이션 전용)**
+    - 서버는 유저 업로드 파일을 다루기 위해 S3에 접근하며, 권한은 **필요 작업만 최소 단위로 부여**한다.
+        - s3:PutObject : 이미지 저장
+        - s3:GetObject : 이미지 조회
+        - s3:DeleteObject : 게시물 삭제/정리 시 이미지 삭제
 
 ### 네트워크 (VPC)
 
@@ -27,13 +51,24 @@
 
 <img width="1499" height="416" alt="스크린샷 2026-01-19 오후 7 14 26" src="https://github.com/user-attachments/assets/f5d51fd0-5d28-48c2-940a-63e06537d333" />
 
-### 인스턴스 생성
+### EC2 인스턴스 생성
+
+<img width="1197" height="552" alt="스크린샷 2026-01-19 오후 7 33 13" src="https://github.com/user-attachments/assets/bdb2c169-c359-4197-9bf6-135728c75627" />
 
 - 인스턴스 타입: **t4g.medium**
 - 스토리지: **SSD 30GB**
 - 목적: “서버 설정/배포 파이프라인/연결 테스트” 용도
 
-<img width="1197" height="552" alt="스크린샷 2026-01-19 오후 7 33 13" src="https://github.com/user-attachments/assets/bdb2c169-c359-4197-9bf6-135728c75627" />
+### S3 버킷 생성
+<img width="1073" height="249" alt="스크린샷 2026-01-20 오후 4 28 15" src="https://github.com/user-attachments/assets/142de52b-b8c5-4eb5-ade0-336b8c283481" />
+
+### CloudFront 적용
+- ACM 인증서 발급
+<img width="671" height="335" alt="스크린샷 2026-01-20 오후 7 28 44" src="https://github.com/user-attachments/assets/dd19efc8-ceeb-4d31-a5a1-ebf731dce094" />
+- Clou
+<img width="1393" height="475" alt="스크린샷 2026-01-20 오후 4 49 39" src="https://github.com/user-attachments/assets/067849ba-9b92-475c-8c10-5030d9360dd4" />
+dFront 적용
+
 
 ## 2. RunPod 초기 인프라 구축
 
@@ -93,11 +128,16 @@ planit-ai.store {
 단일 인스턴스이므로 WAS가 동일한 인스턴스에 띄워진다. → localhost:8080
 certificate obtained successfully → https 적용 완료 확인
 
+- 업로드 결과 확인
+<img width="1459" height="839" alt="스크린샷 2026-01-20 오후 7 23 49" src="https://github.com/user-attachments/assets/496d2765-9747-4b09-92f0-5471c3b7948c" />
+index.html가 도메인에 올바르게 업로드된 화면
+
+
 ## 4. 서버 환경 구축
 
 ### WAS
 
-- Java 21
+- Java 21 설치
 
 ```bash
 # 패키지 목록 업데이트
@@ -110,6 +150,65 @@ sudo apt install openjdk-21-jdk -y
 java -version
 ```
 
+- 배포
+
+```bash
+# 로컬에서 실행
+./gradlew clean build
+
+scp -i "/경로/to/planit-keypair.pem" \
+./build/libs/planit-0.0.1-SNAPSHOT.jar \
+ubuntu@3.39.61.9:/home/ubuntu/
+
+# 인스턴스에서 실행
+sudo mv /home/ubuntu/planit-0.0.1-SNAPSHOT.jar /var/www/planit/backend/
+cd /var/www/planit/backend
+nohup java -jar -Dspring.profiles.active=prod planit-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
+
+tail -f app.log
+curl -I https://planit-ai.store/api/health
+```
+
+<img width="611" height="163" alt="스크린샷 2026-01-20 오후 8 25 40" src="https://github.com/user-attachments/assets/985220d9-132c-43aa-87f3-3b79457fb132" />
+WAS health check 완료 화면
+
+### AI
+
+- python 3.11 설치
+
+```yaml
+sudo apt update
+sudo apt install -y software-properties-common
+sudo add-apt-repository -y ppa:deadsnakes/ppa
+sudo apt update
+
+sudo apt install -y python3.11
+
+python3.11 -V
+```
+
+- 배포
+
+```bash
+# 로컬 실행
+uv sync --frozen
+
+uv build
+
+scp -i planit-keypair.pem planit_agent-0.1.0-py3-none-any.whl ubuntu@3.39.61.9:/tmp
+
+# 인스턴스 실행
+python3 -m venv ~/planit-venv
+source ~/planit-venv/bin/activate
+pip install --upgrade pip
+pip install planit_agent-0.1.0-py3-none-any.whl
+
+nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 > ~/ai.log 2>&1 &
+```
+
+- 메모리 사용량
+
+
 ### DB
 
 - MySQL
@@ -120,6 +219,22 @@ sudo apt update
 
 # MySQL 서버 설치
 sudo apt install mysql-server -y
+```
+
+mysql 유저 생성
+```bash
+-- 1. 프로젝트 전용 데이터베이스 생성
+CREATE DATABASE planit_db;
+
+-- 2. 유저 생성
+CREATE USER '****'@'localhost' IDENTIFIED BY '****';
+
+-- 3. 생성한 유저에게 데이터베이스 접근 권한 부여
+GRANT ALL PRIVILEGES ON planit_db.* TO '****'@'localhost';
+
+-- 4. 변경 사항 적용 및 나가기
+FLUSH PRIVILEGES;
+EXIT;
 ```
 
 ### Timezone 설정
