@@ -33,6 +33,8 @@
 
 [M2 빅뱅 배포용 CICD](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/Cloud-M2-%E2%80%90-%EB%B9%85%EB%B1%85-%EB%B0%B0%ED%8F%AC%EC%9A%A9-CICD)
 
+[M3 수동 롤백 프로세스 정립 및 장애 알림 시스템 구축](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/Cloud-M3-%E2%80%90-%EC%88%98%EB%8F%99-%EB%A1%A4%EB%B0%B1-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4-%EC%A0%95%EB%A6%BD-%EB%B0%8F-%EC%9E%A5%EC%95%A0-%EC%95%8C%EB%A6%BC-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95)
+
 ## 트러블 슈팅
 
 * [[표시할 이름]()](링크)
