@@ -44,8 +44,8 @@
 
 # 2. 구현 상세
 
-[[Frontend - CICD](https://github.com/100-hours-a-week/2-team-planit-fe/tree/980e566c999a442a5057bbde35fd302b19a13782/.github/workflows)](https://github.com/100-hours-a-week/2-team-planit-fe/tree/980e566c999a442a5057bbde35fd302b19a13782/.github/workflows)
+[Frontend - CICD](https://github.com/100-hours-a-week/2-team-planit-fe/tree/980e566c999a442a5057bbde35fd302b19a13782/.github/workflows)
 
-[[Backend - CICD](https://github.com/100-hours-a-week/2-team-planit-be/tree/64f5f6ba59f54d7b6f6acb3188e5be1870910b05/.github/workflows)](https://github.com/100-hours-a-week/2-team-planit-be/tree/64f5f6ba59f54d7b6f6acb3188e5be1870910b05/.github/workflows)
+[Backend - CICD](https://github.com/100-hours-a-week/2-team-planit-be/tree/64f5f6ba59f54d7b6f6acb3188e5be1870910b05/.github/workflows)
 
-[[AI - CICD](https://github.com/100-hours-a-week/2-team-planit-ai/tree/45dae0b5a7b1d9b703ea3d6fa9140785bafbadea/.github/workflows)](https://github.com/100-hours-a-week/2-team-planit-ai/tree/45dae0b5a7b1d9b703ea3d6fa9140785bafbadea/.github/workflows)
+[AI - CICD](https://github.com/100-hours-a-week/2-team-planit-ai/tree/45dae0b5a7b1d9b703ea3d6fa9140785bafbadea/.github/workflows)
