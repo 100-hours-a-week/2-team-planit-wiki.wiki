@@ -30,6 +30,7 @@
 ## 배포 과정
 
 [M1 빅뱅 배포 구현](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/v1-%E2%80%90-%EA%B8%B0%EB%B0%98-%EA%B5%AC%EC%B6%95-%EB%B0%8F-VM-%EB%B0%B0%ED%8F%AC)
+
 [M2 빅뱅 배포용 CICD](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/Cloud-M2-%E2%80%90-%EB%B9%85%EB%B1%85-%EB%B0%B0%ED%8F%AC%EC%9A%A9-CICD)
 
 ## 트러블 슈팅
