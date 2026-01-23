@@ -38,14 +38,14 @@
 - JSON 형식
 ```JSON
 {
-	"travelId": ,
+	"tripId": ,
 	"arrivalDate": ,
 	"arrivalTime": ,
 	"departureDate": ,
 	"departureTime": ,
 	"travelCity": ,
 	"totalBudget": , 
-	"theme": [],
+	"travelTheme": [],
 	"companion": [],
 	"pace": ,
 	"wantedPlace": []
@@ -60,14 +60,14 @@
 ##### Elements
 | 필드            | 타입           | 필수여부 | 설명                        |
 | ------------- | ------------ | ---- | ------------------------- |
-| travelId      | integer      | 필수   | 여행을 구분하는 여해의 키값           |
+| tripId      | integer      | 필수   | 여행을 구분하는 여해의 키값           |
 | arrivalDate   | YYYY-MM-DD   | 필수   | 도착일                       |
 | arrivalTime   | HH:MM        | 필수   | 도착 시간                     |
 | departureDate | YYYY-MM-DD   | 필수   | 출발일                       |
 | departureTime | HH:MM        | 필수   | 출발 시간                     |
 | travelCity    | string       | 필수   | 여행 도시                     |
 | totalBudget   | integer      | 필수   | 여행 예산                     |
-| theme         | List[String] | 필수   | 여행 테마                     |
+| travelTheme         | List[String] | 필수   | 여행 테마                     |
 | companion     | List[String] | 필수   | 여행 동행인                    |
 | pace          | String       | 필수   | 여행 페이스                    |
 | wantedPlace   | List[String] | 선택   | 가고 싶은 장소의 구글 `place id` 값 |
@@ -77,14 +77,14 @@
 - 일반 
 ```json
 {
-	"travelId": 1234,
+	"tripId": 1234,
 	"arrivalDate": "YYYY-MM-DD",
 	"arrivalTime": "HH:MM",
 	"departureDate": "YYYY-MM-DD",
 	"departureTime": "HH:MM",
 	"travelCity": "도쿄",
 	"totalBudege": 100000, 
-	"theme": ["맛집탐방", "액티비티", "사진명소"],
+	"travelTheme": ["맛집탐방", "액티비티", "사진명소"],
 	"companion": ["영유아", "어린이", "반려동물"],
 	"pace": "빡빡하게",
 	"wantedPlace": [
@@ -97,14 +97,14 @@
 - companion이 선택되지 않은 경우
 ```json
 {
-	"travelId": 1234,
+	"tripId": 1234,
 	"arrivalDate": "YYYY-MM-DD",
 	"arrivalTime": "HH:MM",
 	"departureDate": "YYYY-MM-DD",
 	"departureTime": "HH:MM",
 	"travelCity": "도쿄",
 	"totalBudege": 100000, 
-	"theme": ["맛집탐방", "액티비티", "사진명소"],
+	"travelTheme": ["맛집탐방", "액티비티", "사진명소"],
 	"companion": [], // 개인으로 청년으로 판단
 	"pace": "빡빡하게",
 	"wantedPlace": [
@@ -291,7 +291,7 @@
 - JSON 형식
 ```JSON
 {
-	"travelId": ,
+	"tripId": ,
 	"userMessage": ,
 }
 ```
@@ -304,14 +304,14 @@
 ##### Elements
 | 필드          | 타입      | 필수여부 | 설명               |
 | ----------- | ------- | ---- | ---------------- |
-| travelId    | integer | 필수   | 여행을 구분하는 여행의 키 값 |
+| tripId    | integer | 필수   | 여행을 구분하는 여행의 키 값 |
 | userMessage | String  | 필수   | AI에게 전달할 메시지     |
 
 #### 호출 예시
 - 일반 
 ```json
 {
-	"travelId": 1234,
+	"tripId": 1234,
 	"userMessage": "3일차의 일정을 다른 카페로 변경해줘",
 }
 ```
@@ -322,7 +322,7 @@
 ```JSON
 {
 	"message": ,
-	"travelId": ,
+	"tripId": ,
 	"response": ,
 }
 ```
@@ -330,7 +330,7 @@
 | 필드       | 타입      | 필수여부 | 설명                |
 | -------- | ------- | ---- | ----------------- |
 | message  | String  | 필수   | 응답에 대한 설명         |
-| travelId | integer | 필수   | 메시지를 요청한 요청자      |
+| tripId | integer | 필수   | 메시지를 요청한 요청자      |
 | response | String  | 필수   | 사용자 요청에 대한 챗봇의 응답 |
 
 ##### Status Code
@@ -354,7 +354,7 @@
 ```JSON
 {
 	"message": "Success",
-	"travelId": 1234,
+	"tripId": 1234,
 	"response": "3일차에 ㅁㅁ카페를 대신 추가하였습니다.",
 }
 ```
@@ -374,12 +374,12 @@
 {
   "error": {
     "code": "VALIDATION_ERROR",
-    "message": "Missing required field: 'travelId'",
+    "message": "Missing required field: 'tripId'",
     "endpoint": "POST /api/v1/chatbot",
     "details": {
       "fields": [
         {
-          "field": "travelId",
+          "field": "tripId",
           "reason": "REQUIRED",
           "expectedType": "integer",
           "received": null
