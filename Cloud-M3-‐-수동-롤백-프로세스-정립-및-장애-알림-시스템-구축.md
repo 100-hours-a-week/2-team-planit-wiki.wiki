@@ -59,6 +59,7 @@
 
 [BE - Rollback](https://github.com/100-hours-a-week/2-team-planit-be/commit/418923dcb1fa367ba09ca55f8427e2c34daf09d6)
 
+[AI - Rollback](https://github.com/100-hours-a-week/2-team-planit-ai/tree/05a24e1c87e9f56080ac5313005e6edeae15fc4b)
 
 
 # 3. 장애 알림 시스템 설계
