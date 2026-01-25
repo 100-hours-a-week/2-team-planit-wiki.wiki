@@ -53,7 +53,7 @@
 2. 버전 식별 자동화: 관리자가 일일이 성공 버전을 찾지 않아도 되도록, GitHub CLI를 활용하여 최신 성공 빌드를 자동으로 추적하는 워크플로우를 구축한다.
 
 
-🔻 롤백 프로세스 구현
+## 🔻 롤백 프로세스 구현
 
 [FE - Rollback](https://github.com/100-hours-a-week/2-team-planit-fe/tree/5fb99dcf7b94c307e0dfe944f7559bc3a63d02bd)
 
