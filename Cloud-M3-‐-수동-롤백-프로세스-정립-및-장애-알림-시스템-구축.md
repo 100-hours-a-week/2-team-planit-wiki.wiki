@@ -130,5 +130,20 @@
 
 
 # 4. 장애 알림 시스템 구현
-
+### 프로세스 헬스 체크, 프로세스 자원 사용량, API 응답 체크, 로그 기반 장애 감지 (srcipt + discord webhook)
 [Cloud - Alert](https://github.com/100-hours-a-week/2-team-planit-cloud/tree/7572bd90df683f09511153c22c30ec6edd0c7528)
+
+### 인스턴스 상태 체크 (CloudWatch + SNS)
+- CloudWatch 경보 생성(StatusCheckFailed)
+<img width="1238" height="340" alt="스크린샷 2026-01-26 오전 9 42 31" src="https://github.com/user-attachments/assets/a09ed5fd-8332-4fa8-a021-7df75457c1ae" />
+
+
+- 알림 등록(SNS)
+<img width="1602" height="506" alt="스크린샷 2026-01-26 오후 4 05 19" src="https://github.com/user-attachments/assets/90077bce-5460-4245-8985-a14f62911662" />
+
+- SNS 구독 설정(E-Mail)
+<img width="1606" height="229" alt="스크린샷 2026-01-26 오후 4 07 39" src="https://github.com/user-attachments/assets/7870566b-8e9e-47ee-8fd2-da0821a63e7f" />
+
+- 알림 테스트
+<img width="1586" height="371" alt="스크린샷 2026-01-26 오후 4 15 38" src="https://github.com/user-attachments/assets/aee4dcdd-1425-447f-9d1e-28eea4ebb8e3" />
+
