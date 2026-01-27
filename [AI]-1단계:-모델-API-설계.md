@@ -119,6 +119,7 @@
 ```JSON
 {
 	"message": ,
+	"tripId": ,
 	"itineraries": [
 		{
 			"day": ,
@@ -141,6 +142,7 @@
 | 필드                                     | 타입              | 설명                                                                                              |
 | -------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------- |
 | message                                | String          | 응답의 상태 메시지                                                                                      |
+| tripId                                | int          | 여행 ID                                                                                      |
 | itineraries                            | List[Itinerary] | 일정 목록                                                                                           |
 | `itineraries[].day`                    | int             | 일자                                                                                              |
 | `itineraries[].date`                   | YYYY-MM-DD      | 일자의 실제 날짜                                                                                       |
@@ -467,4 +469,13 @@
 ```
 
 ---
+# 변경 이력
+> 여행일정 api 요청바디에서 theme -> travelTheme, travelId -> tripId으로 변경
+> 2026-01-23
+- ctrl-F로 검색해서 모두 수정
+
+> 수정요청:
+> 일정생성 응답 바디에 tirpId 추가
+> 2026-01-27
+POST /api/v1/itinerary의 Response JSON에 추가
 
