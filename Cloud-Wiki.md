@@ -1,7 +1,7 @@
 # ✈️ Planit Cloud Wiki
 
 
-## 개발 일정
+## 🗓️ 개발 일정
 
 | 기간            | 주요 작업                |
 | ------------- | -------------------- |
@@ -15,7 +15,9 @@
 | 03/23 ~ 03/26 | 문서 총 정리   |
 
 
-## 클라우드 배포 설계
+## 📚 설계 및 구현 과정
+
+### 클라우드 배포 설계
 
 [1단계 설계 : Big Bang 방식 수작업 배포 설계](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/Cloud-1%EB%8B%A8%EA%B3%84-%EC%84%A4%EA%B3%84-%E2%80%90-Big-Bang-%EB%B0%A9%EC%8B%9D-%EC%88%98%EC%9E%91%EC%97%85-%EB%B0%B0%ED%8F%AC-%EC%84%A4%EA%B3%84)
 
@@ -27,7 +29,7 @@
 
 [5단계 설계 : Kubeadm 오케스트레이션](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/5%EB%8B%A8%EA%B3%84-%EC%84%A4%EA%B3%84-:-Kubeadm-%EC%98%A4%EC%BC%80%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%9D%B4%EC%85%98)
 
-## 배포 과정
+### 배포 과정
 
 [M1 빅뱅 배포 구현](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/Cloud-M1-%E2%80%90-%EB%B9%85%EB%B1%85-%EB%B0%B0%ED%8F%AC-%EA%B5%AC%ED%98%84)
 
@@ -41,14 +43,14 @@
 
 [M6 부하 테스트 시나리오 설계, 구현 및 문서화](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M5-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-%EC%84%A4%EA%B3%84,-%EA%B5%AC%ED%98%84-%EB%B0%8F-%EB%AC%B8%EC%84%9C%ED%99%94)
 
-## 트러블 슈팅
+### 트러블 슈팅
 
 [CD 과정 내 SSH 전송 실패](https://github.com/orgs/100-hours-a-week/projects/318/views/1?pane=issue&itemId=151245358&issue=100-hours-a-week%7C2-team-planit-wiki%7C54)
 
 [RunPod 서버리스 초기화 지연](https://github.com/orgs/100-hours-a-week/projects/318/views/1?pane=issue&itemId=151467802&issue=100-hours-a-week%7C2-team-planit-wiki%7C61)
 
 
-## 배포 환경 및 CI/CD 파이프라인
+## ☁️ 배포 환경 및 CI/CD 파이프라인
 
 ### 배포 환경
 
