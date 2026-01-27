@@ -172,6 +172,7 @@
 ```JSON
 {
 	"message": "Success",
+	"tripId": 123,
 	"itineraries": [
 		{
 			"day": 1,
