@@ -153,7 +153,7 @@
 | `itineraries[].activities[].cost`      | integer         | 이벤트에서 사용되는 비용<br>- 'route'인 경우: null                                                                                   |
 | `itineraries[].activities[].duration`  | integer         | 이벤트에서 머무는 시간(분)                                                                                 |
 | `itineraries[].activities[].memo`      | String          | 참고사항<br>- 없는 경우: 빈 문자열 ""<br>- 'route'인 경우: null                                                                         |
-
+| `itineraries[].activities[].transport`      | String          | 'route'만 가지는 고유의 값                                                                         |
 #### Status Code
 
 | Status Code                | Type                     | message                              | 상황                                    |
@@ -184,7 +184,9 @@
 					"startTime": "00:00",
 					"cost": 10000,
 					"duration": 120,
-					"memo": "메모 내용"
+					"memo": "메모 내용",
+					"name": "식당"
+					"googleUrl": "http://map.google.com"
 				},
 				{
 					"type": "route",
@@ -198,7 +200,9 @@
 					"startTime": "00:00",
 					"cost": 10000,
 					"duration": 120,
-					"memo": "메모 내용"
+					"memo": "메모 내용",
+					"name": "관광지"
+					"googleUrl": "http://map.google.com"
 				}
 			]
 		},
@@ -476,16 +480,43 @@
 > 수정요청:
 > 일정생성 응답 바디에 tirpId 추가
 > 2026-01-27
-- POST /api/v1/itinerary의 Response JSON에 추가
+- POST /api/v1/itinerary
+- Response JSON에 추가
 
 > Type 필드 소문자로 변경 필요 ("route")
+- (`POST /api/v1/itinerary` \[여행 일정 생성\]`)
 - 일관성을 위하여 Type 필드를 모두 소문자로 작성
 
 > placeId는 자체 DB 용으로 쓰이는 변수명이라 googlePlaceId로 변경 필요
-- placeId -> googlePlaceId (`POST /api/v1/itinerary` \[여행 일정 생성\]`)
+- (`POST /api/v1/itinerary` \[여행 일정 생성\]`)
+- placeId -> googlePlaceId
 
 > 이동정보는 memo와cost가 null임
 - (`POST /api/v1/itinerary` \[여행 일정 생성\]`)
 - 설명에 route인 경우 null로 명시하도록 변경
 - 응답 예시 변경
 
+> 일정생성 응답 body에서 transport필드가 누락
+- (`POST /api/v1/itinerary` \[여행 일정 생성\]`)
+기존
+```JSON
+{
+    "type": ,
+    "googlePlaceId": ,
+    "startTime": ,
+    "cost": ,
+    "duration": ,
+    "memo": 
+}
+```
+
+변경
+```JSON
+{
+    "type": ,
+    "transport":,
+    "startTime": ,
+    "duration": ,
+}
+```
+- (`itineraries[].activities[].transport`,  String,  'route'만 가지는 고유의 값)
