@@ -477,5 +477,5 @@
 > 수정요청:
 > 일정생성 응답 바디에 tirpId 추가
 > 2026-01-27
-POST /api/v1/itinerary의 Response JSON에 추가
+- POST /api/v1/itinerary의 Response JSON에 추가
 
