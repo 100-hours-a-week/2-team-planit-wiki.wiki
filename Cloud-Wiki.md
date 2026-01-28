@@ -41,7 +41,7 @@
 
 [M5 E2E  테스트 시나리오 설계, 구현 및 문서화](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M5-E2E--%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-%EC%84%A4%EA%B3%84,-%EA%B5%AC%ED%98%84-%EB%B0%8F-%EB%AC%B8%EC%84%9C%ED%99%94)
 
-[M6 부하 테스트 시나리오 설계, 구현 및 문서화](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M5-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-%EC%84%A4%EA%B3%84,-%EA%B5%AC%ED%98%84-%EB%B0%8F-%EB%AC%B8%EC%84%9C%ED%99%94)
+[M6 부하 테스트 시나리오 설계, 구현 및 문서화](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M6-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-%EC%84%A4%EA%B3%84,-%EA%B5%AC%ED%98%84-%EB%B0%8F-%EB%AC%B8%EC%84%9C%ED%99%94)
 
 ### 트러블 슈팅
 
