@@ -245,5 +245,5 @@ Harness | AI 기반 배포 자동화 플랫폼 | AI가 배포 후 로그와 지�
 
 ## 🔻 검증 과정 구현
 
-[BE-SLO-Verify](https://github.com/100-hours-a-week/2-team-planit-be/tree/1d9719dd0f81c1a6a7553daf7004d029414321ed)
+[BE-SLO-Verify](https://github.com/100-hours-a-week/2-team-planit-be/tree/55dba59357282f3fdc5b38cc975198527ae0a812)
 
