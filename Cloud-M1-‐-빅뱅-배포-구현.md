@@ -340,6 +340,85 @@ sudo timedatectl set-timezone Asia/Seoul
 ```
 
 
+## 🔻 로그 관리 프로세스
+
+### 목적
+
+백엔드/AI/CADDY 로그 파일이 장시간 누적되며 디스크 용량을 고갈시키는 문제를 방지하기 위해, 로그를 주기적으로 회전하고 압축 및 보관 개수 관리를 수행한다. 
+
+### 동작 방식
+
+- 매일 대상 로그 파일을 **회전 파일로 복사**하고, 기존 로그 파일은 **0바이트로 초기화**하여 같은 경로로 계속 로그가 기록되도록 유지
+- 회전된 로그는 날짜가 포함된 파일명으로 생성되며 일정 개수만 남기고 오래된 파일은 자동 삭제
+- 회전된 로그 파일은 gzip으로 압축되어 저장 공간을 절약
+
+### 대상 로그 파일 위치
+
+- Backend: /var/www/planit/backend/app.log
+- AI: /var/www/planit/ai/app.log
+- Caddy Access: /var/log/caddy/access.log (미정)
+- Caddy Error: /var/log/caddy/error.log(미정)
+
+### 사전 준비
+
+- logrotate 설치 확인
+
+```bash
+logrotate --version
+
+# 미설치 시 
+sudo apt-get update
+sudo apt-get install -y logrotate
+```
+
+- 로그 디렉토리/파일 존재 및 권한 확인
+
+```bash
+ls -al /var/www/planit/backend/app.log
+ls -al /var/www/planit/ai/app.log
+ls -al /var/log/caddy
+```
+
+- logrotate  설정
+
+```bash
+sudo vi /etc/logrotate.d/planit
+
+## 설정 파일 내용
+/var/www/planit/backend/app.log
+/var/www/planit/ai/app.log
+/var/log/caddy/access.log
+/var/log/caddy/error.log
+{
+  daily
+  rotate 14
+  missingok
+  notifempty
+  compress
+  delaycompress
+  dateext
+  dateformat -%Y%m%d
+  copytruncate
+  su root root
+  create 0644 root root
+}
+```
+
+### 실행 검증
+
+- 동작 실행
+
+```bash
+# 실제 회전 없이 동작 확인
+sudo logrotate -d /etc/logrotate.d/planit
+
+# 즉시 회전(강제 실행)
+sudo logrotate -f /etc/logrotate.d/planit
+```
+
+- 결과 확인
+
+
 # 5. 자원 사용량 측정
 <img width="643" height="457" alt="스크린샷 2026-01-20 오후 8 44 52" src="https://github.com/user-attachments/assets/34138008-5058-4ce8-82ff-806b2fedda12" />
 
