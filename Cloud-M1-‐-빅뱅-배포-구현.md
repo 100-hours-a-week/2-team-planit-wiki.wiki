@@ -70,7 +70,7 @@ GitHub Actions (CI/CD) | 보안그룹 인바운드 설정 | AmazonEC2FullAccess 
 
 <img width="1499" height="416" alt="스크린샷 2026-01-19 오후 7 14 26" src="https://github.com/user-attachments/assets/f5d51fd0-5d28-48c2-940a-63e06537d333" />
 
-🔻 EC2 인스턴스 생성
+## 🔻 EC2 인스턴스 생성
 
 <img width="1197" height="552" alt="스크린샷 2026-01-19 오후 7 33 13" src="https://github.com/user-attachments/assets/bdb2c169-c359-4197-9bf6-135728c75627" />
 
@@ -88,18 +88,76 @@ GitHub Actions (CI/CD) | 보안그룹 인바운드 설정 | AmazonEC2FullAccess 
 - CloudFront 적용
 <img width="1393" height="475" alt="스크린샷 2026-01-20 오후 4 49 39" src="https://github.com/user-attachments/assets/067849ba-9b92-475c-8c10-5030d9360dd4" />
 
+- 오류 페이지 설정
+    - HTTP error code
+        - 502:	WAS가 꺼져 있을 때
+        - 503:	서버 가용량 초과 및 점검 시
+        - 504: 백엔드 응답 지연 시
+    - Error caching minimum TTL
+        - 중단 시 첫번째 사용자가 서버에 도달해 에러를 확인하고, 이후 사용자에게는 cloudfront가 캐싱해둔 페이지를 서빙한다.
+        - 너무 짧게 설정하면 중단 상태에서 매우 잦은 빈도로 서버에 요청을 보내게 된다.
+        - 너무 길게 설정하면 서버가 복구되어도 해당 시간만큼 에러 페이지가 띄워져있게 된다.
+        - 배포 완료 후 즉각적인 확인이 중요하지만 서버 부하를 예방해야 하므로 10초로 설정한다.
+    - Customize error response
+        - 서비스에 알맞는 error page를 띄운다.
+    - HTTP Response code
+        - 503: 사용자에게 단순히 페이지가 안 나오는 것이 아니라, 서버 상태에 의한 일시적 중단임을 알린다.
+
+<img width="1507" height="655" alt="스크린샷 2026-01-29 오후 2 42 45" src="https://github.com/user-attachments/assets/6904d952-3a90-49cd-8e82-accef9c8854c" />
+
 
 # 2. RunPod 초기 인프라 구축
 
-## **🔻 LLM 모델 준비 및 서버리스 실행 계획**
+## **🔻 LLM 모델 배포 계획**
 
-- 모델
+### Pod 컨테이너 유형 선정
+
+- 사용 LLM 모델
     - wicaksana-bithealth/Text-To-SQL-GPT-OSS-20B-Finetuned
-    - 모델 크기: 약 **20GB**
-- 서버리스 일정 생성(콜드스타트/실행) 예상: **약 5분**
-    - 예상 비용
-        - **RAM 16GB** : 약 **49.5원**
-        - **RAM 24GB** : 약 **58.5원**
+- 최소 요구 스펙 : 위 모델을 안정적으로 실행하기 위한 최소 요구 스펙.
+    - 모델 볼륨: 15 GB
+    - GPU 메모리: 15 GB
+    - KV Cache: 약 6~7 GB
+    - 총 필요 VRAM: 약 22GB
+
+GPU 모델 | VRAM (GB) | 시스템 RAM (GB) | vCPU | 추론 속도 (상대적) | 비용 (gpu + disk)
+-- | -- | -- | -- | -- | --
+RTX A4000, RTX | 16 | - | 9 | 보통 | 약 $0.25
+RTX A5000 | 24 | 25 | 9 | 높음 | 약 $0.29
+RTX 3090 | 24 | 124 | 32 | 높음 | 약 $0.46
+RTX 4090 | 24 | 31 | 12 | 매우 높음 | 약 $0.59
+RTX A6000 | 48 | 50 | 8 | 매우 높음 | 약 $0.49
+
+RTX A5000은 VRAM 24GB로 요구사항(22GB)을 충족하면서도, 시간당 비용이 3090/4090 대비 낮아 가성비가 좋다. 따라서 현재 예산/성능 요구에 가장 적합한 선택으로 판단했다.
+
+### Pod 컨테이너 설정
+
+Pod 생성 시 아래와 같이 환경을 구성합니다.
+
+- GPU모델 : RTX A5000
+- Pod Template: vllm(상세 내용 미정)
+- LLM 모델 : wicaksana-bithealth/Text-To-SQL-GPT-OSS-20B-Finetuned
+- 스토리지 설정:
+    - Container Disk: 10 GB (실행 시 필요한 라이브러리 저장하기 위한 공간)
+    - Volume Disk: 30 GB (모델 및 기타 파일을 저장하기 위한 공간)
+- 네트워크 포트:
+    - 8000/TCP: API 엔드포인트
+    - 22/TCP: SSH 접속
+- GPU Count: 1
+- Container Start Command : 미정
+
+### Pod 운영 계획
+
+RTX A5000 운영을 위한 Pod 실행 계획입니다.
+
+1. 운영 기간
+    - 테스트 기간 : 2일 (26.01.31-26.02.01)
+    - 서비스 기간 : 49일 (26.02.02-26.03.22)
+    - 합계 : 51일 (26.01.31-26.03.22)
+2. 운영 시간
+    - 정규 운영 시간: 매일 PM 02:00 ~ AM 02:00 (총 12시간)
+    - 특별 운영 (오픈 이벤트): 02월 02일 AM 08:00 ~ AM 10:00 (총 2시간, 정규 운영 시간과 별개로 추가 운영)
+
 
 # 3. 도메인 및 접속 설정
 
