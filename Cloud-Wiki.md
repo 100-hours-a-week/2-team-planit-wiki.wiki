@@ -49,6 +49,8 @@
 
 [M9.5 무중단 마이그레이션 수행 과정 및 결과](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M9.5-%EB%AC%B4%EC%A4%91%EB%8B%A8-%EB%A7%88%EC%9D%B4%EA%B7%B8%EB%A0%88%EC%9D%B4%EC%85%98-%EC%88%98%ED%96%89-%EA%B3%BC%EC%A0%95-%EB%B0%8F-%EA%B2%B0%EA%B3%BC)
 
+[M13 중앙 집중식 모니터링 시스템 구축](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M13-%EC%A4%91%EC%95%99-%EC%A7%91%EC%A4%91%EC%8B%9D-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95)
+
 [M3 IaC 를 활용한 인프라(VPC, EC2, SG) 변환](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M3-IaC-%EB%A5%BC-%ED%99%9C%EC%9A%A9%ED%95%9C-%EC%9D%B8%ED%94%84%EB%9D%BC(VPC,-EC2,-SG)-%EB%B3%80%ED%99%98)
 
 ### 트러블 슈팅
