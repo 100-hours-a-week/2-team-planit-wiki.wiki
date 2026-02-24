@@ -45,6 +45,8 @@
 
 [M8 1차 배포 완료: 오픈 후 이슈 리포트, 병목 지점 파악, 비용 예측 리포트 작성](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M8-1%EC%B0%A8-%EB%B0%B0%ED%8F%AC-%EC%99%84%EB%A3%8C:-%EC%98%A4%ED%94%88-%ED%9B%84-%EC%9D%B4%EC%8A%88-%EB%A6%AC%ED%8F%AC%ED%8A%B8,-%EB%B3%91%EB%AA%A9-%EC%A7%80%EC%A0%90-%ED%8C%8C%EC%95%85,-%EB%B9%84%EC%9A%A9-%EC%98%88%EC%B8%A1-%EB%A6%AC%ED%8F%AC%ED%8A%B8-%EC%9E%91%EC%84%B1)
 
+[M9 도커 기반 배포 구조 전환](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/%5BM9%5D-%EB%8F%84%EC%BB%A4-%EA%B8%B0%EB%B0%98-%EB%B0%B0%ED%8F%AC-%EA%B5%AC%EC%A1%B0-%EC%A0%84%ED%99%98-(3%E2%80%90Tier-VPC,-%EB%8B%A4%EC%A4%91-%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8A%A4-%ED%99%98%EA%B2%BD-%EB%93%B1)
+
 ### 트러블 슈팅
 
 [CD 과정 내 SSH 전송 실패](https://github.com/orgs/100-hours-a-week/projects/318/views/1?pane=issue&itemId=151245358&issue=100-hours-a-week%7C2-team-planit-wiki%7C54)
