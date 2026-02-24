@@ -47,6 +47,8 @@
 
 [M9 도커 기반 배포 구조 전환](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M9-%EB%8F%84%EC%BB%A4-%EA%B8%B0%EB%B0%98-%EB%B0%B0%ED%8F%AC-%EA%B5%AC%EC%A1%B0-%EC%A0%84%ED%99%98)
 
+[M3 IaC 를 활용한 인프라(VPC, EC2, SG) 변환](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M3-IaC-%EB%A5%BC-%ED%99%9C%EC%9A%A9%ED%95%9C-%EC%9D%B8%ED%94%84%EB%9D%BC(VPC,-EC2,-SG)-%EB%B3%80%ED%99%98)
+
 ### 트러블 슈팅
 
 [CD 과정 내 SSH 전송 실패](https://github.com/orgs/100-hours-a-week/projects/318/views/1?pane=issue&itemId=151245358&issue=100-hours-a-week%7C2-team-planit-wiki%7C54)
