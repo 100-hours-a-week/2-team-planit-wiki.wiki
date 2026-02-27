@@ -165,11 +165,11 @@
 ## 🔻 계정 및 저장소 준비
 
 1. Terraform Cloud 계정 및 조직 설정
-<img width="1082" height="430" alt="image" src="https://github.com/user-attachments/assets/d33622d5-5bf0-4fd7-8356-3c4f79e986c9" />
+<img width="1082" height="430" alt="image" src="https://github.com/user-attachments/assets/b34b0e2e-aea1-47de-84f9-283d4a0ef0b7" />
 
 2. GitHub Cloud Repo에 Terraform Cloud 연결
 3. AWS 자격 증명 등록
-<img width="850" height="508" alt="image" src="https://github.com/user-attachments/assets/ebf296bf-071e-4a04-b7e6-66961e638578" />
+<img width="850" height="508" alt="image" src="https://github.com/user-attachments/assets/c74253eb-8ca5-4e1f-b9aa-456cbfdd81a6" />
 
 ## 🔻 기초 환경 설정 코드 작성
 
