@@ -21,6 +21,16 @@
 
 ## 🔻 오케스트레이션 설계
 
+### 네트워크 구성
+
+- VPC 내 2개 Availability Zone 구성
+- Public Subnet
+    - Application Load Balancer(ALB) 배치
+- Private Subnet
+    - Kubernetes Worker Node
+    - Control Plane Node
+    - 데이터베이스 및 상태 저장 서비스
+
 ### 클러스터 구성 - Master Node 3대 배치
 
 - 장애 복구의 자동화
@@ -79,8 +89,3 @@
 - BE WAS
 - Chat WAS
 - AI WAS
-
-- NAT
-    - NAT 인스턴스는 클러스터 내부 파드들이 외부 인터넷으로 나가는 유일한 관문이자 전체 네트워크의 핵심 신뢰 지점이다.
-    - 이를 클러스터 내부 파드로 관리할 경우 노드 장애나 파드 재시작 시점에 전체 서비스의 외부 통신이 일시적으로 중단되는 치명적인 리스크가 발생한다.
-    - 따라서 2인 운영 팀의 관리 효율과 네트워크의 영속적인 안정성을 위해 인프라 계층인 NAT를 클러스터 수명 주기와 분리하여 독립된 인스턴스로 유지하는 것이 가장 안전하다.
