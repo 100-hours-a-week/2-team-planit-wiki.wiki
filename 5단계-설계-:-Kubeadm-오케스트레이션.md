@@ -31,6 +31,15 @@
     - Control Plane Node
     - 데이터베이스 및 상태 저장 서비스
 
+### Pod 관리 대상
+
+- Backend API
+- AI API 서버
+- Chat 서버
+- Queue
+- MongoDB
+- MySQL
+
 ### 클러스터 구성 - Master Node 3대 배치
 
 - 장애 복구의 자동화
@@ -83,9 +92,191 @@
     - 결과적으로 관리 포인트를 단일화하면서도 서비스별 리소스 요구 사항에 따라 자원을 유연하게 공유하고 할당할 수 있어 인프라 비용 대비 성능을 극대화할 수 있다.
     - 단, 여러 서버가 섞여서 실행되므로 각 Pod에 대해 CPU와 메모리의 최소 보장량과 최대 제한량을 설정해야 한다.
 
-### 인스턴스 구성
+## 🔻 서비스별 세부 설계
 
-(v2 부하테스트 진행 후 리소스 점유율을 기반으로 선정)
-- BE WAS
-- Chat WAS
-- AI WAS
+### 백엔드 서버
+
+- 컨트롤러: Deployment
+- 배포 전략: Rolling Update
+- Replica 운영: 다중 Replica 기본값으로 운영
+
+- 서비스 구성 :
+    - Service 타입: ClusterIP
+    - 목적:
+        - Ingress가 Backend로 트래픽을 전달하는 내부 엔드포인트 제공
+        - Pod 교체/스케일 변경 시에도 고정된 접근 지점 유지
+
+- Ingress 설정 : 라우팅 경로: /api
+- 오토스케일링(HPA) 적용
+    - 대상: Deployment(backend)
+    - 스케일 기준: CPU/메모리 등 리소스 지표 기반
+    - 스케일 범위: 최소/최대 replica 범위를 지정
+
+- 상태확인(Probe) 적용
+    - ReadinessProbe
+        - 준비되지 않은 Pod는 Service 엔드포인트에서 제외되어 트래픽을 받지 않음
+    - LivenessProbe
+        - 비정상 상태의 Pod를 자동 재시작하여 복구
+
+- 환경 설정 관리
+    - ConfigMap
+        - 비민감 설정값 (예: 내부 서비스 주소, 기능 플래그, 일반 설정)
+    - Secret
+        - 민감 정보 (예: DB 계정/비밀번호, JWT Secret 등)
+
+## AI API 서버
+
+- 컨트롤러: Deployment
+- 배포 전략: Rolling Update
+- Replica 운영: 다중 Replica 기본값으로 운영
+
+- 서비스 구성 :
+    - Service 타입: ClusterIP
+    - 목적:
+        - Backend 및 Chat 서버가 내부적으로 AI API를 호출하기 위한 엔드포인트 제공
+        - Pod 교체/스케일 변경 시에도 고정된 접근 지점 유지
+
+- Ingress 설정 : 외부 노출 없음
+- 오토스케일링(HPA) 적용
+    - 대상: Deployment(ai)
+    - 스케일 기준: CPU/메모리 등 리소스 지표 기반
+    - 스케일 범위: 최소/최대 replica 범위를 지정
+
+- 상태확인(Probe) 적용
+    - ReadinessProbe
+        - 외부 AI 모델 서버 연결 가능 여부 확인
+        - 준비되지 않은 Pod는 트래픽 제외
+    - LivenessProbe
+        - AI 서버 비정상 상태 감지 시 자동 재시작
+
+- 환경 설정 관리
+    - ConfigMap
+        - 외부 AI 모델 엔드포인트
+        - 내부 서비스 주소
+    - Secret
+        - 외부 AI 모델 API Key
+        - 인증 토큰
+
+- 외부 AI 모델 서버 연동
+    - ExternalName Service 사용
+        - AI LLM 서버는 고정된 내부 DNS로 외부 모델을 호출
+        - 실제 외부 모델 주소는 DNS 기반으로 변경 관리
+
+## Chat 서버
+
+- 컨트롤러: Deployment
+- 배포 전략: Rolling Update
+- Replica 운영: 기본 1 Replica 운영
+
+- 서비스 구성 :
+    - Service 타입: ClusterIP
+    - 목적:
+        - Ingress를 통해 외부 WebSocket/채팅 요청을 전달받는 내부 엔드포인트 제공
+        - Pod 재생성 시에도 접근 지점 유지
+- Ingress 설정 : 라우팅 경로: /chat
+
+- 오토스케일링(HPA) 적용
+    - 대상: Deployment(backend)
+    - 스케일 기준: CPU/메모리 등 리소스 지표 기반
+    - 스케일 범위: 최소/최대 replica 범위를 지정
+    
+- 상태확인(Probe) 적용
+    - ReadinessProbe
+        - WebSocket 수신 준비 상태 확인
+    - LivenessProbe
+        - 서버 비정상 상태 감지 시 자동 재시작
+
+- 환경 설정 관리
+    - ConfigMap
+        - 내부 서비스 주소 (AI, MongoDB 등)
+    - Secret
+        - 인증 토큰, 세션 키 등 민감 정보
+
+## Queue 서버
+
+- 컨트롤러: StatefulSet
+- Replica 운영: 1 Replica 기본 운영
+- 서비스 구성 :
+    - Service 타입: ClusterIP
+    - 목적:
+        - Backend 및 AI 서버가 작업을 적재/소비하기 위한 내부 접근 엔드포인트 제공
+
+- 스토리지 구성 :
+    - PV/PVC 사용
+    - Pod 재시작 시 데이터 유지
+
+- 오토스케일링: 적용하지 않음
+- 상태확인(Probe) 적용
+    - ReadinessProbe
+        - 메시지 브로커 연결 준비 상태 확인
+    - LivenessProbe
+        - 비정상 상태 감지 시 재시작
+
+- 환경 설정 관리
+    - Secret
+        - 접속 계정 정보
+    - ConfigMap
+        - 포트, 큐 설정 등
+
+## MongoDB
+
+- 컨트롤러: StatefulSet
+- Replica 운영: 1 Replica 기본 운영
+- 서비스 구성 :
+    - Service 타입: ClusterIP
+    - 목적:
+        - Backend 및 Chat 서버의 데이터 저장을 위한 내부 접근 엔드포인트 제공
+
+- 스토리지 구성 :
+    - PV/PVC 사용
+    - 데이터 영속성 보장
+
+- 오토스케일링: 적용하지 않음
+- 상태확인(Probe) 적용
+    - ReadinessProbe
+        - DB 연결 가능 여부 확인
+    - LivenessProbe
+        - DB 프로세스 상태 확인
+
+- 환경 설정 관리
+    - Secret
+        - DB 계정 및 비밀번호
+    - ConfigMap
+        - DB 포트 및 일반 설정
+
+## MySQL
+
+- 컨트롤러: StatefulSet
+- Replica 운영:
+    - Primary 1
+    - Replica 1 이상
+- 서비스 구성 :
+    - mysql-primary-svc (ClusterIP)
+        - 쓰기 전용 엔드포인트
+    - mysql-replica-svc (ClusterIP)
+        - 읽기 전용 엔드포인트
+
+- 스토리지 구성 :
+    - PV/PVC 사용
+    - Pod 재생성 시 데이터 유지
+- 오토스케일링: 적용하지 않음
+
+- 상태확인(Probe) 적용
+    - ReadinessProbe
+        - DB 연결 가능 여부 확인
+    - LivenessProbe
+        - MySQL 프로세스 상태 확인
+
+- 복제 구성
+    - Primary → Replica 단방향 복제
+    - 애플리케이션 레벨에서 읽기/쓰기 분리
+
+- 자가치유
+    - Primary 장애 → Primary 재생성
+    - Replica 장애 → Replica 재생성
+    - 승격은 이루어지지 않음
+
+- 환경 설정 관리
+    - Secret
+        - DB Root 계정
+        - 애플리케이션 접근 계정
