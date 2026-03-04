@@ -123,7 +123,7 @@
     - Secret
         - 민감 정보 (예: DB 계정/비밀번호, JWT Secret 등)
 
-## AI API 서버
+### AI API 서버
 
 - 컨트롤러: Deployment
 - 배포 전략: Rolling Update
@@ -161,7 +161,7 @@
         - AI LLM 서버는 고정된 내부 DNS로 외부 모델을 호출
         - 실제 외부 모델 주소는 DNS 기반으로 변경 관리
 
-## Chat 서버
+### Chat 서버
 
 - 컨트롤러: Deployment
 - 배포 전략: Rolling Update
@@ -191,7 +191,7 @@
     - Secret
         - 인증 토큰, 세션 키 등 민감 정보
 
-## Queue 서버
+### Queue 서버
 
 - 컨트롤러: StatefulSet
 - Replica 운영: 1 Replica 기본 운영
@@ -217,7 +217,7 @@
     - ConfigMap
         - 포트, 큐 설정 등
 
-## MongoDB
+### MongoDB
 
 - 컨트롤러: StatefulSet
 - Replica 운영: 1 Replica 기본 운영
@@ -243,7 +243,7 @@
     - ConfigMap
         - DB 포트 및 일반 설정
 
-## MySQL
+### MySQL
 
 - 컨트롤러: StatefulSet
 - Replica 운영:
