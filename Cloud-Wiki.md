@@ -55,11 +55,6 @@
 
 ### 트러블 슈팅
 
-[CD 과정 내 SSH 전송 실패](https://github.com/orgs/100-hours-a-week/projects/318/views/1?pane=issue&itemId=151245358&issue=100-hours-a-week%7C2-team-planit-wiki%7C54)
-
-[RunPod 서버리스 초기화 지연](https://github.com/orgs/100-hours-a-week/projects/318/views/1?pane=issue&itemId=151467802&issue=100-hours-a-week%7C2-team-planit-wiki%7C61)
-
-
 ## ☁️ 배포 환경 및 CI/CD 파이프라인
 
 ### 배포 환경
