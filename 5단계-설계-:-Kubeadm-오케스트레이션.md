@@ -1,8 +1,7 @@
 # 5단계 설계 - Kubeadm 오케스트레이션
 
 ## 🔻 **Kubeadm 클러스터 아키텍처 다이어그램**
-<img width="1551" height="1952" alt="image" src="https://github.com/user-attachments/assets/1a855e32-a65a-499a-ac50-ffce77e30c3e" />
-
+<img width="1551" height="1563" alt="image" src="https://github.com/user-attachments/assets/f5535ea0-ab4e-4369-b442-a6ffc72dc5d6" />
 
 ## 🔻 Kubeadm 도입 **배경**
 
