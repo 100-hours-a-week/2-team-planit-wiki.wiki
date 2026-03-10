@@ -53,6 +53,9 @@
 
 [M11 IaC 를 활용한 인프라(VPC, EC2, SG) 변환](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M3-IaC-%EB%A5%BC-%ED%99%9C%EC%9A%A9%ED%95%9C-%EC%9D%B8%ED%94%84%EB%9D%BC(VPC,-EC2,-SG)-%EB%B3%80%ED%99%98)
 
+[M12 2차 배포 완료: 이슈 리포트, 병목 파악, 컨테이너 기반 비용 예측 리포트](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M16-2%EC%B0%A8-%EB%B0%B0%ED%8F%AC-%EC%99%84%EB%A3%8C:-%EC%9D%B4%EC%8A%88-%EB%A6%AC%ED%8F%AC%ED%8A%B8,-%EB%B3%91%EB%AA%A9-%ED%8C%8C%EC%95%85,-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88-%EA%B8%B0%EB%B0%98-%EB%B9%84%EC%9A%A9-%EC%98%88%EC%B8%A1-%EB%A6%AC%ED%8F%AC%ED%8A%B8)
+
+
 ### 트러블 슈팅
 
 ## ☁️ 배포 환경 및 CI/CD 파이프라인
