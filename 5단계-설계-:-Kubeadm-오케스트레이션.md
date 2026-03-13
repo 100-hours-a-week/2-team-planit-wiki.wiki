@@ -442,21 +442,34 @@ AZ 구성 | 2 AZ
 
 ### Pod 구성
 
-- V2 부하 테스트에서 관측된 ws_connecting 지연(최대 9.81s)과 STOMP 핸드셰이크 실패 리스크를 해결하기 위해 자원 할당량을 최적화한다.
+V2 부하 테스트에서 관측된 ws_connecting 지연(최대 9.81s)과 STOMP 핸드셰이크 실패 리스크를 해결하기 위해 자원 할당량을 최적화한다.
 
-리소스 할당 전략: Guaranteed QoS 적용
+- QoS 등급 비교
+    - Guaranteed
+        - Requests = Limits
+        - 노드 자원을 즉시 독점 예약
+    - Burstable
+        - Request < Limits
+        - 최소량 확보 후 초과분은 경쟁
+    - BestEffort
+        - 보장 없이 남는 자원 활용
+- 서버별 QoS 등급
+    - **Backend API: Burstable**
+        - 가장 빈번한 게시물 조회 요청의 트래픽 변동에 유연하게 대응하면서도, 게시물 작성 시 데이터가 유실되지 않도록 안정적인 자원 확보가 필요하다.
+        - 평상시에는 자원을 효율적으로 공유하되, 작성 중인 데이터의 안전을 위해 최소 보장 자원(Request)을 충분히 확보하고 피크 시에는 Limit 범위까지 확장하여 처리 성능을 높인다.
+    - **AI API : Guaranteed**
+        - 사용자 입장에서 처리 시간이 다소 소요되는 것은 허용 가능하나, 연산 도중 자원 부족으로 파드가 강제 종료되면 처음부터 작업을 다시 시작해야 하는 리스크를 방지해야 한다.
+        - 연산의 완결성을 보장하기 위해 메모리와 CPU를 예약하여 시스템에 의한 중도 탈락(Eviction) 가능성을 제거한다.
+    - **Chat Server: Guaranteed**
+        - 실시간성이 서비스의 핵심 가치이므로 지연 없는 빠른 응답이 필수적이며, v2에서 채팅 연결 실패가 가장 큰 문제로 드러났다.
+        - 웹소켓 핸드셰이크와 메시지 전달 과정에서 CPU 스케줄링 지연이 발생하지 않도록 자원을 독점적으로 할당한다.
+        - 다른 서비스와의 자원 경합을 원천 차단하여 사용자에게 끊김 없는 채팅 경험을 제공한다.
 
-- pod 리소스
-
-CPU 스케줄링 지연에 따른 연결 실패를 방지하기 위해 Request와 Limit을 동일하게 설정하는 Guaranteed 등급을 지향한다. 
-
-이는 노드 내 자원을 확실히 점유하여 타 파드에 의한 자원 간섭을 원천 차단한다.
-
-서비스 명 | CPU Request | CPU Limit | Memory Request | Memory Limit | 설정 근거
+서비스 명 | CPU Request | CPU Limit | Memory Request | Memory Limit
 -- | -- | -- | -- | -- | --
-Backend API | 400m | 400m | 512Mi | 512Mi | API 요청 가용성 100% 유지를 위한 안정적 자원 확보
-AI API | 800m | 800m | 800Mi | 800Mi | AI 처리 시 발생하는 CPU 피크 부하 수용 및 Pending 방지
-Chat Server | 600m | 600m | 1024Mi | 1024Mi | 1,700명 동시 접속 시 스레드 풀 고갈 및 FD 제한 대응
+Backend API | 400m | 600m | 512Mi | 1024Mi
+AI API | 800m | 800m | 800Mi | 800Mi
+Chat Server | 600m | 600m | 1024Mi | 1024Mi
 
 ### Pod 스케줄링 및 Affinity
 
