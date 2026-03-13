@@ -327,6 +327,8 @@ AI API | 2 | 1600m | 1300Mi
 Chat Server | 1 | 550m | 1024Mi
 합계 | - | 3294m | 3164Mi
 
+t4g.medium 노드 사양은 다음과 같다.
+
 항목 | 값
 -- | --
 vCPU | 2 (2000m)
