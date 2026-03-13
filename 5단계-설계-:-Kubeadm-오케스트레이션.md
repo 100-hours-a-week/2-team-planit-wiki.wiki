@@ -129,6 +129,19 @@
     - 본 프로젝트에서는 JSON 기반으로 일정 생성 정보를 주고받으며, 해당 데이터는 약 1KB 내외로 SQS의 메시지 크기 제한인 256KB에 비해 매우 충분한 여유가 있다.
     - 큐가 사용되는 AI 일정 생성 및 AI 챗봇 기능은 즉각적인 반응이 필수적인 실시간 채팅보다는 비동기적인 작업 처리가 주된 목적이므로 SQS 도입이 적절하다.
 
+### EKS
+
+- AWS가 자동으로 관리하는 영역
+    - API 서버 및 etcd 관리: 클러스터의 상태를 저장하는 DB(etcd)와 통신 창구(API Server)를 3개의 가용 영역(AZ)에 분산 배치하여 관리한다.
+    - 컨트롤 플레인 보안 패치: 쿠버네티스 자체의 보안 취약점이 발견되면 AWS가 알아서 패치한다.
+    - 인증서 관리: 클러스터 내부 통신에 필요한 1년 주기의 인증서의 생성과 갱신을 자동으로 처리한다.
+- 사용자가 직접 구현/관리하는 영역
+    - Node Group 설정: 인스턴스 타입 선정, 노드 개수 결정, OS 이미지 선택
+    - Cluster Autoscaler: 노드 부족 시 자동으로 서버를 늘려주는 CA 또는 Karpenter 설치 및 정책 설정
+    - AWS LB Controller: Ingress를 생성했을 때 실제로 ALB가 만들어지도록 하는 컨트롤러 설치 및 관리
+    - IRSA (IAM Role): 파드가 SQS나 RDS에 접근할 수 있도록 IAM 역할과 쿠버네티스 서비스 계정을 연결
+    - Metrics Server: 파드의 자원 사용량을 파악하여 오토스케일링이 작동하게 만드는 기초 도구 설치
+
 
 ## 🔻 외부 서비스 설정
 
@@ -152,7 +165,23 @@
         - 스케줄러가 RunPod을 실행할 때마다 해당 서비스의 externalName 필드에 새 주소를 업데이트하고, 내부 DNS는 고정된다.
         - 쿠버네티스 명령만으로 관리가 가능하고, 추가 파드나 코드가 필요하지 않으므로 해당 방법을 선택하였다.
 
+
 ## 🔻 오케스트레이션 설계
+
+## **1. Control Plane**
+
+### **Control Plane 구성**
+
+항목 | Self-managed Kubernetes | Amazon EKS
+-- | -- | --
+Control Plane 구축 | API Server, Scheduler, Controller Manager 직접 설치 | AWS에서 관리
+etcd 운영 | etcd 클러스터 구성 및 운영 필요 | AWS 관리
+etcd 백업 | 주기적인 백업 및 복구 전략 필요 | AWS 관리
+Control Plane 고가용성 | Multi-AZ Control Plane 직접 구성 필요 | AWS에서 Multi-AZ 구성
+Kubernetes 업그레이드 | Control Plane 컴포넌트 수동 업그레이드 | EKS 업그레이드 기능 제공
+보안 패치 | Control Plane 노드 패치 직접 수행 | AWS에서 관리
+장애 대응 | Control Plane 장애 대응 직접 수행 | AWS 관리 영역에서 복구
+
 
 ## 1. 네트워크
 
