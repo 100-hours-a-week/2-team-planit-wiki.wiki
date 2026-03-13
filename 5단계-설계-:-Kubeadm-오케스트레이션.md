@@ -346,15 +346,165 @@ AZ 구성 | 2 AZ
 AZ별 노드 수 | 2
 배치 서비스 | Backend API, AI API, Chat Server
 
+### **4. CA 전략**
+
+기본 Worker Node 구성은 **t4g.medium 4대**로 설계하였으나, 본 서비스는 여행 일정 생성 및 커뮤니티 기능을 제공하는 여행 서비스 특성상 휴가 시즌이나 특정 여행 성수기에는 비수기 대비 사용자 접속량이 증가할 가능성이 있다. 이러한 트래픽 증가나 파드 재배치 상황이 발생할 경우 기존 노드만으로는 파드 배치가 어려울 수 있으며, 추가적인 컴퓨팅 자원이 필요할 수 있다.
+
+또한 다음과 같은 상황에서도 노드 확장이 필요할 수 있다.
+
+- 트래픽 스파이크로 인해 파드의 CPU 요청량이 증가하는 경우
+- HPA에 의해 파드 수가 증가하여 기존 노드 자원만으로 스케줄링이 불가능한 경우
+- 노드 장애로 인해 다른 노드에 파드를 재배치해야 하는 경우
+- AZ 장애로 인해 특정 AZ의 노드가 일시적으로 감소하는 경우
+
+이러한 상황에 대응하기 위해 Worker Node에는 **Cluster Autoscaler(CA)** 를 적용한다.
+
+**목적**
+
+- **트래픽 스파이크 대응**
+    
+    대규모 WebSocket 연결이나 AI 처리 부하 증가로 인해 파드가 Pending 상태가 될 경우, Worker Node를 자동으로 확장하여 병목을 해소한다.
+    
+- **고가용성 확보 및 AZ 장애 대응**
+    
+    특정 AZ에 장애가 발생하더라도 Auto Scaling Group을 통해 정상 AZ에 노드를 재생성하여 클러스터의 컴퓨팅 리소스를 복구한다.
+    
+- **리소스 효율성 확보**
+    
+    트래픽이 감소하여 노드 자원이 장시간 유휴 상태가 될 경우 불필요한 노드를 축소하여 리소스 사용 효율을 높인다.
+    
+
+**적용 방식**
+
+**1. Managed Node Group (MNG)**
+
+Worker Node는 EKS **Managed Node Group(MNG)** 기반으로 구성되며, 내부적으로 **EC2 Auto Scaling Group(ASG)** 을 통해 노드를 관리한다.
+
+- Worker Node는 **2개 AZ에 분산 배치**되어 운영
+- Auto Scaling Group은 **AZ 간 균형 배치(AZ balancing)** 를 통해 노드를 각 AZ에 분산
+- 최소/기본/최대 노드 수 범위 내에서 노드 확장이 이루어짐
+
+이를 통해 노드 생성, 업데이트, 종료 시 drain 처리 등의 **노드 라이프사이클을 EKS가 자동으로 관리**한다.
+
+**2. Cluster Autoscaler**
+
+Cluster Autoscaler는 Kubernetes 클러스터 내부에서 **Deployment 형태의 Pod로 실행**되며, 스케줄링되지 못한 파드를 감지하여 Node Group의 크기를 자동으로 조정한다.
+
+또한 노드 리소스가 장시간 유휴 상태일 경우 Cluster Autoscaler는 노드를 자동으로 축소하여 클러스터 리소스를 효율적으로 관리한다.
+
+Cluster Autoscaler는 kube-system 네임스페이스에 Deployment 형태로 배포하여 운영한다.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cluster-autoscaler
+  namespace: kube-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cluster-autoscaler
+  template:
+    metadata:
+      labels:
+        app: cluster-autoscaler
+    spec:
+      serviceAccountName: cluster-autoscaler
+      containers:
+      - name: cluster-autoscaler
+        image: registry.k8s.io/autoscaling/cluster-autoscaler:v1.29.0
+        command:
+          - ./cluster-autoscaler
+        args:
+          - --cloud-provider=aws
+          - --cluster-name=planit-cluster
+          - --node-group-auto-discovery=asg:tag=k8s.io/cluster-autoscaler/enabled
+          - --balance-similar-node-groups=true
+          - --skip-nodes-with-system-pods=false
+```
+
+이 설정을 통해 Cluster Autoscaler는 Auto Scaling Group에 설정된 태그를 기반으로 확장 대상 Node Group을 자동으로 탐지하고 노드 확장을 수행한다.
+
+### **5. 최종 구성**
+
+항목 | 설정
+-- | --
+Node Type | t4g.medium
+기본 노드 수 | 4
+최소 노드 수 | 4
+최대 노드 수 | 8
+AZ 구성 | 2 AZ
+배치 서비스 | Backend API, AI API, Chat Server
+확장 방식 | Managed Node Group + Cluster Autoscaler
+
+## 3. Pod 설계
+
+### Pod 구성
+
+- V2 부하 테스트에서 관측된 ws_connecting 지연(최대 9.81s)과 STOMP 핸드셰이크 실패 리스크를 해결하기 위해 자원 할당량을 최적화한다.
+
+리소스 할당 전략: Guaranteed QoS 적용
+
+- pod 리소스
+
+CPU 스케줄링 지연에 따른 연결 실패를 방지하기 위해 Request와 Limit을 동일하게 설정하는 Guaranteed 등급을 지향한다. 
+
+이는 노드 내 자원을 확실히 점유하여 타 파드에 의한 자원 간섭을 원천 차단한다.
+
+서비스 명 | CPU Request | CPU Limit | Memory Request | Memory Limit | 설정 근거
+-- | -- | -- | -- | -- | --
+Backend API | 400m | 400m | 512Mi | 512Mi | API 요청 가용성 100% 유지를 위한 안정적 자원 확보
+AI API | 800m | 800m | 800Mi | 800Mi | AI 처리 시 발생하는 CPU 피크 부하 수용 및 Pending 방지
+Chat Server | 600m | 600m | 1024Mi | 1024Mi | 1,700명 동시 접속 시 스레드 풀 고갈 및 FD 제한 대응
+
+### Pod 스케줄링 및 Affinity
+
+1. Pod Anti-Affinity
+    - 채팅 서버 파드들이 특정 노드에 몰리지 않도록 강제한다.
+    - 특정 노드의 File Descriptor나 커넥션 풀이 포화되더라도 다른 노드의 파드들이 채팅 서비스를 지속할 수 있게 한다.
+2. 가용 영역 균형
+    - 높은 부하가 걸린 상황에서 특정 AZ에 네트워크 지연이나 전력 장애가 발생하면, 해당 영역에 몰린 파드들이 동시에 응답 불능 상태가 된다.
+    - 2개의 가용 영역(AZ)에 파드를 균등하게 배분해 한 영역의 인프라 장애 시에도 최소 50% 이상의 세션 수용 능력을 보장한다.
+
+### HPA (Horizontal Pod Autoscaler)
+
+V2 테스트에서 부하 증가 시 실패율이 85%까지 급증했던 구간을 방어하기 위해 선제적인 수평 확장 전략을 채택한다.
+
+1. 예방적 확장 (Early Scaling)
+    - 웹소켓 연결 수립 시 발생하는 CPU 부하를 고려하여 통상적인 기준(80%)보다 낮은 60% 수준에서 확장을 시작한다.
+    - 자원이 완전히 고갈되기 전에 파드를 늘려 연결 성공률 95% 이상을 유지한다.
+2. 서비스별 HPA 설정값
+    - 최소 파드 수 - 2개
+        - 특정 노드에 장애가 발생하거나 업데이트를 위해 노드가 교체될 때, 최소 2개의 파드가 있어야 하나가 종료되어도 다른 하나가 즉시 트래픽을 수용할 수 있다.
+        - 2개의 AZ(가용 영역)에 파드를 하나씩 배치하여, 특정 데이터 센터 급의 장애가 발생하더라도 서비스가 완전히 중단되지 않는 최소한의 방어선을 구축한다.
+    - 최대 파드 수
+        - Backend API: 최대 6개
+            - 스트레스 테스트 Level 3(기준 부하의 3~4배) 구간에서 실패율이 83%까지 급증한 지점을 방어하기 위함이다.
+            - (CPU Limit 400m) x 6 = 2,400m로, 노드 약 1.2대 분량의 CPU를 점유하며, 조회/작성 API의 안정적 실패율(1% 미만)을 유지하기 위한 수치이다.
+        - AI API: 최대 8개
+            - AI 서비스는 가장 높은 CPU 부하(피크 800m)를 보이며, 트래픽 스파이크 시 대기열이 길어지면 타임아웃이 발생할 확률이 가장 높다.
+            - (CPU Limit 800m) x 8 = 6,400m로, 노드 약 3.2대 분량의 CPU를 할당하여 가장 자원 소모가 큰 AI 워크로드가 전체 클러스터 확장 시 충분한 연산력을 확보하도록 한다.
+        - **Chat Server: 최대 4개**
+            - V2 테스트 시 1,700명 접속 시점에서 WebSocket 연결 성공률이 73%로 하락한 병목을 해결하기 위함이다.
+            - (CPU Limit 600m) x 4 = 2,400m으로, 파드 하나당 약 425명의 웹소켓 세션을 분담하게 하여 단일 파드의 스레드 풀 포화 및 컨텍스트 스위칭 비용 과다 발생을 물리적으로 방지한다.
+
+대상 서비스 | 최소 파드 수 | 최대 파드 수 | 대상 CPU 사용률 | 설정 근거
+-- | -- | -- | -- | --
+Backend API | 2 | 6 | 60% | 게시물 조회/작성 API의 안정적 실패율(1% 미만) 유지
+AI API | 2 | 8 | 50% | AI 요청 급증 시 대기열 발생 및 타임아웃 방지
+Chat Server | 2 | 4 | 60% | 동시 접속자 증가에 따른 연결 성공률 하락 선제 대응
+
+- 전체 클러스터 수용 능력 검증
+    - 2,400m + 6,400m + 2,400m = 11,200m
+    - 클러스터 최대 공급량: t4g.medium 8대 기준 16,000m
+    - 시스템 파드 및 오버헤드용 자원(약 20%)을 제외하더라도 약 12,800m의 가용 자원이 확보되어, 모든 서비스가 동시에 피크 트래픽을 맞아도 안정적으로 수용 가능한 범위이다.
+1. 안정화 윈도우
+    - 잦은 파드 생성/삭제에 따른 인프라 불안정성을 최소화하기 위해 다운스케일링 지연 시간(5분)을 설정한다.
+    - 일시적인 트래픽 스파이크 이후 즉각적인 파드 삭제로 인한 성능 저하를 방지한다.
 
 
-
-
-
-
-
-
-## 1. 네트워크
+## 4. 네트워크
 
 ### Ingress
 
