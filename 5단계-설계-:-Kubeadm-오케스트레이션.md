@@ -466,7 +466,7 @@ V2 부하 테스트에서 관측된 ws_connecting 지연(최대 9.81s)과 STOMP 
         - 다른 서비스와의 자원 경합을 원천 차단하여 사용자에게 끊김 없는 채팅 경험을 제공한다.
 
 서비스 명 | CPU Request | CPU Limit | Memory Request | Memory Limit
--- | -- | -- | -- | -- | --
+-- | -- | -- | -- | --
 Backend API | 400m | 600m | 512Mi | 1024Mi
 AI API | 800m | 800m | 800Mi | 800Mi
 Chat Server | 600m | 600m | 1024Mi | 1024Mi
