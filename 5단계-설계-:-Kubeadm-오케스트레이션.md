@@ -182,6 +182,107 @@ Kubernetes 업그레이드 | Control Plane 컴포넌트 수동 업그레이드 |
 보안 패치 | Control Plane 노드 패치 직접 수행 | AWS에서 관리
 장애 대응 | Control Plane 장애 대응 직접 수행 | AWS 관리 영역에서 복구
 
+- Control Plane 컴포넌트는 AWS 관리 영역에서 운영되며, 사용자는 Control Plane 인프라를 직접 운영하지 않는다.
+- EKS에서 Multi-AZ 기반 Control Plane을 제공하여 Control Plane의 가용성을 확보할 수 있다.
+- etcd 백업 및 장애 대응을 직접 수행할 필요가 없다.
+
+위와 같은 장점을 고려하여 클러스터의 Control Plane은 **Amazon EKS Managed Control Plane**을 사용한다.
+
+### **Kubernetes API 접근 및 관리 방식**
+
+Kubernetes Control Plane 관리 작업은 **AWS Systems Manager Session Manager 기반 관리 인스턴스**를 통해 수행한다.
+
+Kubernetes API 접근 방식은 다음과 같은 방식으로 구성할 수 있다.
+
+방식 | 특징
+-- | --
+Public Endpoint | 인터넷을 통해 Kubernetes API 직접 접근
+Bastion Host | SSH를 통해 Bastion Host 접속 후 Kubernetes API 접근
+SSM 기반 관리 인스턴스 | AWS Systems Manager Session Manager를 통해 관리 인스턴스 접속 후 Kubernetes API 접근
+
+- 결론 - **SSM 기반 관리 인스턴스 방식 사용**
+    - Kubernetes API를 외부 인터넷에 노출하지 않고 운영 가능
+    - SSH 기반 Bastion Host 운영 및 SSH 키 관리가 필요 없음
+    - IAM 기반 접근 통제 및 접속 기록 관리 가능
+    - 관리 인스턴스에 인바운드 포트를 개방하지 않아 보안 위험을 줄일 수 있음
+
+- 구성 방식
+    - EKS Kubernetes API Endpoint를 **Private Access only**로 설정
+    - Kubernetes API는 VPC 내부 네트워크에서만 접근 가능
+    - 클러스터 관리는 프라이빗 서브넷에 배치한 관리용 EC2에서 수행
+    - 관리 인스턴스에는 퍼블릭 IP를 할당하지 않으며 인바운드 포트를 개방하지 않는다
+    - 운영자는 SSH 대신 **AWS Systems Manager Session Manager**를 통해 관리 인스턴스에 접속
+    - 관리 인스턴스에는 **SSM 접근 및 EKS 조회를 위한 IAM Role을 부여**
+
+## 2. Node 구성
+
+### **1. Worker Node 배치 대상**
+
+Worker Node에는 애플리케이션 워크로드를 실행하는 **Stateless 서비스**를 배치한다.
+
+구분 | 서비스
+-- | --
+Stateful | DB(mysql, mongoDB), Queue(redis stream)
+Stateless | Backend API Server, AI API Server, Chat Server
+
+Stateful 서비스는 데이터 지속성이 필요한 서비스로, 노드 재시작이나 파드 재스케줄링 발생 시 데이터 일관성 관리가 필요하다.
+
+따라서 데이터 저장 계층(DB, Queue)은 별도 구성으로 운영하고, Worker Node에는 **수평 확장 및 파드 재배치가 용이한 Stateless 서비스에 우선 적용한다.**
+
+### **2. 서비스 리소스 사용량 및 총 필요 리소스 산정**
+
+노드 크기와 개수를 결정하기 위해 **평상시 리소스 사용량**과 **피크 트래픽 모방 테스트 시 리소스 사용량을 산정하였다.**
+
+테스트 환경
+
+- 인스턴스 타입: **t4g.small**
+- 각 서비스를 **단독 인스턴스에서 실행**
+- Backend API: **2대**
+- AI API: **2대**
+- Chat Server: **1대**
+
+**서비스별 리소스 사용량**
+
+서비스 | 인스턴스 수 | 평상시 CPU | 피크 CPU | 평상시 메모리 | 피크 메모리
+-- | -- | -- | -- | -- | --
+Backend API | 2 | 30m | 572m | 400Mi | 420Mi
+AI API | 2 | 50m | 800m | 500Mi | 650Mi
+Chat Server | 1 | 30m | 550m | 400Mi | 1024Mi
+
+**전체 필요 리소스**
+
+- 서비스별 피크 리소스 사용량을 기준으로 전체 필요 리소스를 산정하였다.
+
+구분 | 총 CPU | 총 메모리
+-- | -- | --
+평상시 | 190m | 2200Mi
+피크 | 3294m | 3164Mi
+
+분석 결과
+
+- 메모리 증가 폭은 비교적 작음
+- CPU 사용량 증가 폭이 큼
+
+따라서 본 서비스는 **메모리보다 CPU 사용량에 영향을 받는 CPU 중심 워크로드**로 판단하였다.
+
+### **3. Worker Node 구성 전략**
+
+Worker Node 타입과 개수는 **서비스 리소스 요구량**, **워크로드 특성**, **비용 대비 CPU 자원 확보 전략**을 고려하여 결정하였다.
+
+**노드 타입 비교**
+
+- 모든 파드를 동일 노드에 배치할 경우 필요한 메모리는 다음과 같다.
+
+노드 타입 | 메모리 | 파드 사용량 | 사용률
+-- | -- | -- | --
+t4g.small | 2GiB | 1.3GiB | 약 65%
+t4g.medium | 4GiB | 1.3GiB | 약 32%
+
+
+
+
+
+
 
 ## 1. 네트워크
 
