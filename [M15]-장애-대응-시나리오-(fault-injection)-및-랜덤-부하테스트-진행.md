@@ -2,6 +2,15 @@
 
 - 클러스터에 CloudWatch Observability 설치
 <img width="1291" height="691" alt="image" src="https://github.com/user-attachments/assets/f0d4d7b6-c80a-41b1-ab1f-caf008a6e64f" />
+
+- 대시보드 구성
+    - ELB - RequestCountPerTarget, UnHealthyHostCount
+    - Instance - CPU, Network Packet
+    - Cluster Pod - 컨테이너 개수, CPU/Mem 사용률 등
+<img width="1993" height="774" alt="image" src="https://github.com/user-attachments/assets/12c2d610-9fc3-4b85-832d-947be8934ddc" />
+<img width="1993" height="796" alt="image" src="https://github.com/user-attachments/assets/3a60bd37-b82e-4a61-acbf-1780d44f3746" />
+
+
 # 트래픽 및 리소스 관련 장애
 
 ---
@@ -39,57 +48,24 @@
 
 ### 장애 상황 시연
 
-1. 테스트 전제 조건 및 환경 준비
-    - 대상 서비스: Backend API, AI API, Chat Server
-    - 인프라 상태: t4g.medium 노드 4대 (기본), 각 서비스별 파드 2개 실행 중
-    - 도구: k6, CloudWatch
-    - 관찰 지표: Pod 개수 변화, Node 개수 변화, CPU 사용률, API 응답 시간(p95), HTTP 에러율
-2. 단계별 시뮬레이션 절차
-    1. 1단계: 정상 상태 유지
-        - 유입 트래픽: 가상 사용자(VU) 10명 유지
-        - 목적: 시스템의 평상시 자원 사용량과 응답 시간을 기록하여 대조군으로 활용한다.
-        - 확인 사항: 모든 파드가 2개씩 안정적으로 유지되는지 확인한다.
-    2. 2단계: 점진적 부하 증가 (Ramp-up & HPA 트리거)
-        - 유입 트래픽: 5분에 걸쳐 VU를 1,000명까지 선형적으로 증가시킨다.
-        - 기대 동작:
-            - 각 서비스의 CPU 사용률이 설정 임계치(AI API 50%, 나머지 60%)를 넘어선다.
-            - HPA가 이를 감지하고 파드 복제본(Replicas) 개수를 늘리기 시작한다.
-        - 파드가 늘어나는 시점과 CPU 수치를 기록한다.
-    3. 3단계: 리소스 포화 및 노드 확장 (Pending & CA 트리거)
-        - 유입 트래픽: VU 1,000명 유지
-        - 기대 동작:
-            - 기존 노드 4대의 자원이 부족해지면서 새롭게 생성된 파드들이 Pending 상태에 빠진다.
-            - Cluster Autoscaler가 Pending 파드를 감지하고 AWS ASG에 노드 증설을 요청한다.
-            - t4g.medium 노드가 4대에서 최대 8대까지 순차적으로 추가된다.
-        - 확인 사항: 노드가 추가되는 동안 발생하는 일시적인 응답 지연 시간과 에러율을 측정한다.
-    4. 4단계: 피크 상태 가동 (Saturation)
-        - 유입 트래픽: VU 1,000~1,500명 유지 (약 10분간)
-        - 기대 동작:
-            - 모든 서비스가 설정한 최대 파드 수(Backend 6, AI 8, Chat 4)에 도달한다.
-            - 총 18개의 파드가 8대의 노드에 분산 배치되어 안정적으로 트래픽을 처리한다.
-        - 확인 사항: 전체 CPU 사용량이 설계했던 11,200m 범위 내에서 안정화되는지, 에러율이 1% 미만으로 복구되는지 확인한다.
-    5. 5단계: 부하 감소 및 자원 회수 (Ramp-down & Scale-in)
-        - 유입 트래픽: 5분에 걸쳐 VU를 다시 0명으로 줄인다.
-        - 기대 동작:
-            - 트래픽이 사라져도 안정화 윈도우(5분) 동안은 파드 수가 유지된다.
-            - 5분 경과 후 HPA가 파드 수를 최소치(2개)로 줄인다.
-            - 노드 활용률이 낮아지면 CA가 추가되었던 노드들을 삭제한다.
-        - 확인 사항: 자원이 과도하게 오래 남지 않는지, 혹은 너무 빨리 삭제되어 잔여 요청 처리에 문제가 없는지 확인한다.
+- 실행 조건
+    - 스크립트: `k6/traffic-peak.js` **기본 stages** (3m→30 → 7m→500 → 15m@500 → 5m→0, `gracefulRampDown` 5m)
+    - k6 요약: 최대 **500 VU**, 스테이지 합 **30m**, graceful 포함 **약 30m30s**까지 잡힘
+    - 실제 wall time: **약 30분 12초** (1811583 ms)
+    - env: CloudFront `BACKEND_URL`, `API_PREFIX=/api`, `RUNPOD_POD_ID=eaj5gr8ir18fp7`, `ALLOW_DIRECT_ORIGIN=true`, `CHAT_WS_HOLD_MS=8000`
 - 결과
-    - Pod 개수 변화
-    - Node 개수 변화
-    - CPU 사용률
-        - BE
-        <img width="994" height="329" alt="image" src="https://github.com/user-attachments/assets/15db7892-d6a6-4bd9-96f9-5d28ef6a689e" />
 
-        - Chat
-        <img width="1001" height="354" alt="image" src="https://github.com/user-attachments/assets/f661a558-a9c5-49f5-b591-113d47bd67d0" />
+항목 | 값
+-- | --
+iterations | 25,242 (중단 0)
+http_reqs | 71,921 (평균 약 39.8 req/s)
+checks 전체 | 98.45% 통과
+http_req_failed (전체) | 17.61%
+http_req_duration | 평균 7.83s, 중앙값 2.32s, p(90) 23.06s, max 60s
+iteration_duration | 평균 25.64s, 중앙값 10.47s, max 2m50s
 
-        - AI
-        <img width="998" height="350" alt="image" src="https://github.com/user-attachments/assets/6ef9b6fb-ce21-4706-a172-57c94f1896aa" />
+<img width="1795" height="534" alt="image" src="https://github.com/user-attachments/assets/6ff6045e-8797-4a0d-8947-7ac6842adbf6" />
 
-    - API 응답 시간(p95)
-    - HTTP 에러율
 
 ---
 ## 2. 스파이크 트래픽
