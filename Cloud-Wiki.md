@@ -55,6 +55,7 @@
 
 [M12 2차 배포 완료: 이슈 리포트, 병목 파악, 컨테이너 기반 비용 예측 리포트](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/M16-2%EC%B0%A8-%EB%B0%B0%ED%8F%AC-%EC%99%84%EB%A3%8C:-%EC%9D%B4%EC%8A%88-%EB%A6%AC%ED%8F%AC%ED%8A%B8,-%EB%B3%91%EB%AA%A9-%ED%8C%8C%EC%95%85,-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88-%EA%B8%B0%EB%B0%98-%EB%B9%84%EC%9A%A9-%EC%98%88%EC%B8%A1-%EB%A6%AC%ED%8F%AC%ED%8A%B8)
 
+[M15 장애 대응 시나리오 (fault injection) 및 랜덤 부하테스트 진행](https://github.com/100-hours-a-week/2-team-planit-wiki/wiki/%5BM15%5D-%EC%9E%A5%EC%95%A0-%EB%8C%80%EC%9D%91-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-(fault-injection)-%EB%B0%8F-%EB%9E%9C%EB%8D%A4-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%A7%84%ED%96%89)
 
 ### 트러블 슈팅
 
